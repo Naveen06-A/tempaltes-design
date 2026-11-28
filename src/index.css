@@ -428,5 +428,5 @@
   width: min(100vw, 440px, 56.25dvh);
   height: auto;
   aspect-ratio: 9 / 16;
-  transform: translate(-50%, -50%);
+  translate: -50% -50%;
 }
