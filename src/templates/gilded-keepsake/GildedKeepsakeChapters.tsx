@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import {
   AnimatePresence,
   motion,
@@ -444,7 +444,7 @@ const FolioLeafCard: React.FC<{
           ease: EASE_FOLIO,
         }}
         style={{ transformOrigin: 'center top' }}
-        className={`paper-grain folio-3d-book-edge origami-preserve-3d relative overflow-hidden rounded-[22px] border border-[#C9A660]/78 bg-gradient-to-b from-[#FCF9F2] via-[#FAF4E8] to-[#F4EBD9] px-6 py-9 ${className}`}
+        className={`paper-grain folio-3d-book-edge relative overflow-hidden rounded-[22px] border border-[#C9A660]/78 bg-gradient-to-b from-[#FCF9F2] via-[#FAF4E8] to-[#F4EBD9] px-6 py-9 ${className}`}
       >
         {/* Subtle sweeping champagne-gold foil gleam across each chapter sheet */}
         {!prefersReducedMotion && (
@@ -590,28 +590,52 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
     }, 2200);
   }, []);
 
+  const unlockTimerRef = useRef<number | null>(null);
+  const sparkTimerRef = useRef<number | null>(null);
+
+  const clearKeepsakeTimers = useCallback(() => {
+    if (unlockTimerRef.current !== null) {
+      window.clearTimeout(unlockTimerRef.current);
+      unlockTimerRef.current = null;
+    }
+    if (sparkTimerRef.current !== null) {
+      window.clearTimeout(sparkTimerRef.current);
+      sparkTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearKeepsakeTimers();
+    };
+  }, [clearKeepsakeTimers]);
+
   const handleUnlockKeepsake = useCallback(() => {
     if (keepsakeUnlocked || keyTurning) return;
+    clearKeepsakeTimers();
     if (prefersReducedMotion) {
       setKeepsakeUnlocked(true);
       return;
     }
     setKeyTurning(true);
-    window.setTimeout(() => {
+    unlockTimerRef.current = window.setTimeout(() => {
+      unlockTimerRef.current = null;
       setSparkleBurstActive(true);
       setKeepsakeUnlocked(true);
       setKeyTurning(false);
-      window.setTimeout(() => {
+      sparkTimerRef.current = window.setTimeout(() => {
+        sparkTimerRef.current = null;
         setSparkleBurstActive(false);
       }, 950);
     }, 440);
-  }, [keepsakeUnlocked, keyTurning, prefersReducedMotion]);
+  }, [clearKeepsakeTimers, keepsakeUnlocked, keyTurning, prefersReducedMotion]);
 
   const handleLockKeepsake = useCallback(() => {
+    clearKeepsakeTimers();
     setKeepsakeUnlocked(false);
     setKeyTurning(false);
     setSparkleBurstActive(false);
-  }, []);
+  }, [clearKeepsakeTimers]);
 
   const toggleEventSelection = (eventId: string) => {
     setRsvpEvents((prev) =>
@@ -1183,102 +1207,105 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
           </p>
 
           {/* True 3D Photorealistic Embossed Leatherette Double-Door Keepsake Box */}
-          <Interactive3DFolioTilt intensity={7} className="mx-auto mt-5 w-full max-w-[336px]">
-            <div
-              className="origami-preserve-3d relative aspect-[4/3] w-full rounded-[18px] border border-[#B8934A]/85 bg-[#EAE0D0] shadow-[0_4px_0_0_#c9a660,0_22px_46px_rgba(46,35,24,0.28)]"
-              style={{ perspective: '1400px' }}
-            >
-              {/* INTERIOR LAYER: Photorealistic Gilded Filigree & Gardenia Velvet Keepsake Tray */}
-              <div className="relative h-full w-full overflow-hidden rounded-[17px]">
-                {!interiorTextureFailed ? (
-                  <img
-                    src={GILDED_KEEPSAKE_ARTWORK_ASSETS.keepsakeInteriorTray}
-                    alt="Open gilded antique ivory wedding keepsake tray lined with white gardenias"
-                    loading="lazy"
-                    decoding="async"
-                    referrerPolicy="no-referrer"
-                    onError={() => setInteriorTextureFailed(true)}
-                    className="h-full w-full scale-[1.22] object-cover object-center"
-                  />
-                ) : (
-                  <div className="h-full w-full bg-gradient-to-b from-[#FFFDFA] via-[#FAF3E3] to-[#F3E6CA]" />
-                )}
-
-                {/* Soft luminous vellum halo behind unlocked typography */}
-                <div
-                  className="pointer-events-none absolute inset-0"
-                  aria-hidden="true"
-                  style={{
-                    background:
-                      'radial-gradient(ellipse 68% 62% at 50% 50%, rgba(255,252,245,0.88) 0%, rgba(255,252,245,0.58) 54%, rgba(255,252,245,0.08) 100%)',
-                  }}
+          <motion.div
+            whileHover={prefersReducedMotion ? undefined : { y: -3 }}
+            transition={{ duration: 0.25, ease: EASE_FOLIO }}
+            className="relative mx-auto mt-5 aspect-[4/3] w-full max-w-[336px] rounded-[18px] border border-[#B8934A]/85 bg-[#EAE0D0] shadow-[0_4px_0_0_#c9a660,0_22px_46px_rgba(46,35,24,0.28)]"
+          >
+            {/* INTERIOR LAYER: Photorealistic Gilded Filigree & Gardenia Velvet Keepsake Tray */}
+            <div className="relative z-10 h-full w-full overflow-hidden rounded-[17px]">
+              {!interiorTextureFailed ? (
+                <img
+                  src={GILDED_KEEPSAKE_ARTWORK_ASSETS.keepsakeInteriorTray}
+                  alt="Open gilded antique ivory wedding keepsake tray lined with white gardenias"
+                  loading="lazy"
+                  decoding="async"
+                  referrerPolicy="no-referrer"
+                  onError={() => setInteriorTextureFailed(true)}
+                  className="h-full w-full scale-[1.22] object-cover object-center"
                 />
+              ) : (
+                <div className="h-full w-full bg-gradient-to-b from-[#FFFDFA] via-[#FAF3E3] to-[#F3E6CA]" />
+              )}
 
-                {/* Drifting golden fireflies inside the unlocked treasure tray */}
-                {keepsakeUnlocked && <GildedFireflyLayer />}
+              {/* Soft luminous vellum halo behind unlocked typography */}
+              <div
+                className="pointer-events-none absolute inset-0"
+                aria-hidden="true"
+                style={{
+                  background:
+                    'radial-gradient(ellipse 68% 62% at 50% 50%, rgba(255,252,245,0.88) 0%, rgba(255,252,245,0.58) 54%, rgba(255,252,245,0.08) 100%)',
+                }}
+              />
 
-                {/* 3D Elevated Gift Registry Note */}
-                <motion.div
-                  initial={false}
-                  animate={{
-                    opacity: keepsakeUnlocked ? 1 : 0,
-                    scale: keepsakeUnlocked ? 1 : 0.9,
-                    y: keepsakeUnlocked ? 0 : 8,
-                  }}
-                  transition={{
-                    duration: prefersReducedMotion ? 0.01 : 0.45,
-                    delay: keepsakeUnlocked && !prefersReducedMotion ? 0.24 : 0,
-                    ease: EASE_FOLIO,
-                  }}
-                  style={{
-                    transform: 'translateZ(24px)',
-                    pointerEvents: keepsakeUnlocked ? 'auto' : 'none',
-                  }}
-                  className="absolute inset-0 z-10 flex flex-col items-center justify-center px-9 py-5 text-center"
-                >
-                  <p className="font-ui text-[9.5px] font-semibold tracking-[0.18em] text-[#9E7834] uppercase">
-                    {content.giftRegistryLabel}
-                  </p>
-                  <p className="font-editorial mt-1.5 text-[13.5px] leading-snug font-semibold text-[#4A392B]">
-                    {content.giftRegistryDetails}
-                  </p>
+              {/* Drifting golden fireflies inside the unlocked treasure tray */}
+              {keepsakeUnlocked && <GildedFireflyLayer />}
 
-                  <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
-                    <button
-                      type="button"
-                      onClick={() =>
-                        void handleCopyText('gift-details', content.giftRegistryDetails)
-                      }
-                      className="font-ui inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-[#B8934A] bg-[#4A392B] px-3.5 text-[11px] font-medium whitespace-nowrap text-[#FBF7EF] shadow-sm transition-colors hover:bg-[#3A2C21]"
-                    >
-                      {copiedKey === 'gift-details' ? (
-                        <>
-                          <Check className="h-3.5 w-3.5 text-[#E4CCA0]" />
-                          <span>Copied</span>
-                        </>
-                      ) : (
-                        <>
-                          <Copy className="h-3.5 w-3.5 text-[#E4CCA0]" />
-                          <span>Copy Details</span>
-                        </>
-                      )}
-                    </button>
+              {/* Revealed Gift Registry Note & Action Controls */}
+              <motion.div
+                initial={false}
+                animate={{
+                  opacity: keepsakeUnlocked ? 1 : 0,
+                  scale: keepsakeUnlocked ? 1 : 0.92,
+                  y: keepsakeUnlocked ? 0 : 8,
+                }}
+                transition={{
+                  duration: prefersReducedMotion ? 0.01 : 0.45,
+                  delay: keepsakeUnlocked && !prefersReducedMotion ? 0.22 : 0,
+                  ease: EASE_FOLIO,
+                }}
+                className={`absolute inset-0 z-20 flex flex-col items-center justify-center px-8 py-5 text-center ${
+                  keepsakeUnlocked ? 'pointer-events-auto' : 'pointer-events-none'
+                }`}
+              >
+                <p className="font-ui text-[9.5px] font-semibold tracking-[0.18em] text-[#9E7834] uppercase">
+                  {content.giftRegistryLabel}
+                </p>
+                <p className="font-editorial mt-1.5 text-[13.5px] leading-snug font-semibold text-[#4A392B]">
+                  {content.giftRegistryDetails}
+                </p>
 
-                    <button
-                      type="button"
-                      onClick={handleLockKeepsake}
-                      className="font-ui inline-flex min-h-[36px] items-center gap-1 rounded-full border border-[#C9A660] bg-[#FFFDFA]/92 px-3 text-[11px] font-medium whitespace-nowrap text-[#5C493A] shadow-sm transition-colors hover:bg-[#EFE2C8]"
-                    >
-                      <Lock className="h-3 w-3 text-[#9E7834]" />
-                      <span>Close</span>
-                    </button>
-                  </div>
-                </motion.div>
-              </div>
+                <div className="mt-3 flex flex-wrap items-center justify-center gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      void handleCopyText('gift-details', content.giftRegistryDetails)
+                    }
+                    className="font-ui inline-flex min-h-[36px] cursor-pointer items-center gap-1.5 rounded-full border border-[#B8934A] bg-[#4A392B] px-3.5 text-[11px] font-medium whitespace-nowrap text-[#FBF7EF] shadow-sm transition-colors hover:bg-[#3A2C21]"
+                  >
+                    {copiedKey === 'gift-details' ? (
+                      <>
+                        <Check className="h-3.5 w-3.5 text-[#E4CCA0]" />
+                        <span>Copied</span>
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-3.5 w-3.5 text-[#E4CCA0]" />
+                        <span>Copy Details</span>
+                      </>
+                    )}
+                  </button>
 
+                  <button
+                    type="button"
+                    onClick={handleLockKeepsake}
+                    className="font-ui inline-flex min-h-[36px] cursor-pointer items-center gap-1 rounded-full border border-[#C9A660] bg-[#FFFDFA]/92 px-3 text-[11px] font-medium whitespace-nowrap text-[#5C493A] shadow-sm transition-colors hover:bg-[#EFE2C8]"
+                  >
+                    <Lock className="h-3 w-3 text-[#9E7834]" />
+                    <span>Close</span>
+                  </button>
+                </div>
+              </motion.div>
+            </div>
+
+            {/* DEDICATED 3D DOOR STAGE (pointer-events-none so it never blocks key or interior clicks) */}
+            <div
+              className="pointer-events-none absolute inset-0 z-20"
+              style={{ perspective: '1400px' }}
+              aria-hidden={keepsakeUnlocked}
+            >
               {/* LEFT 3D PHOTOREALISTIC EMBOSSED LEATHERETTE DOOR */}
               <motion.div
-                aria-hidden={keepsakeUnlocked}
                 animate={{
                   rotateY: keepsakeUnlocked ? -128 : 0,
                 }}
@@ -1289,9 +1316,8 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
                 style={{
                   transformOrigin: 'left center',
                   transformStyle: 'preserve-3d',
-                  pointerEvents: keepsakeUnlocked ? 'none' : 'auto',
                 }}
-                className="absolute inset-y-0 left-0 z-20 w-1/2"
+                className="absolute inset-y-0 left-0 w-1/2"
               >
                 {/* Front embossed leatherette door face (exact left 50% of photorealistic image) */}
                 <div className="origami-backface-hidden absolute inset-0 overflow-hidden rounded-l-[17px] border-r border-[#8E6F3A]/45 bg-[#EFE6D6] shadow-[inset_-6px_0_14px_rgba(46,35,24,0.16)]">
@@ -1322,7 +1348,6 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
 
               {/* RIGHT 3D PHOTOREALISTIC EMBOSSED LEATHERETTE DOOR */}
               <motion.div
-                aria-hidden={keepsakeUnlocked}
                 animate={{
                   rotateY: keepsakeUnlocked ? 128 : 0,
                 }}
@@ -1333,9 +1358,8 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
                 style={{
                   transformOrigin: 'right center',
                   transformStyle: 'preserve-3d',
-                  pointerEvents: keepsakeUnlocked ? 'none' : 'auto',
                 }}
-                className="absolute inset-y-0 right-0 z-20 w-1/2"
+                className="absolute inset-y-0 right-0 w-1/2"
               >
                 {/* Front embossed leatherette door face (exact right 50% of photorealistic image) */}
                 <div className="origami-backface-hidden absolute inset-0 overflow-hidden rounded-r-[17px] border-l border-[#8E6F3A]/45 bg-[#EFE6D6] shadow-[inset_6px_0_14px_rgba(46,35,24,0.16)]">
@@ -1367,7 +1391,7 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
               {/* Glowing Golden Seam Light Slit peeking through the closed doors */}
               {!keepsakeUnlocked && !prefersReducedMotion && (
                 <div
-                  className="animate-seam-pulse pointer-events-none absolute inset-y-3 left-1/2 z-20 w-[3px] -translate-x-1/2 rounded-full"
+                  className="animate-seam-pulse absolute inset-y-3 left-1/2 w-[3px] -translate-x-1/2 rounded-full"
                   aria-hidden="true"
                   style={{
                     background:
@@ -1376,111 +1400,138 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
                   }}
                 />
               )}
+            </div>
 
-              {/* Radial 3D Golden Stardust Burst & Light Bloom on Unlock */}
-              <AnimatePresence>
-                {sparkleBurstActive && !prefersReducedMotion && (
-                  <div
-                    className="pointer-events-none absolute inset-0 z-30 overflow-visible"
-                    aria-hidden="true"
-                  >
-                    <motion.div
-                      initial={{ opacity: 0.9, scale: 0.2 }}
-                      animate={{ opacity: 0, scale: 2.1 }}
-                      exit={{ opacity: 0 }}
-                      transition={{ duration: 0.72, ease: EASE_FOLIO }}
-                      className="absolute top-1/2 left-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full"
+            {/* Radial 3D Golden Stardust Burst & Light Bloom on Unlock */}
+            <AnimatePresence>
+              {sparkleBurstActive && !prefersReducedMotion && (
+                <div
+                  className="pointer-events-none absolute inset-0 z-30 overflow-visible"
+                  aria-hidden="true"
+                >
+                  <motion.div
+                    initial={{ opacity: 0.92, scale: 0.2 }}
+                    animate={{ opacity: 0, scale: 2.2 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.72, ease: EASE_FOLIO }}
+                    className="absolute top-1/2 left-1/2 h-24 w-24 -translate-x-1/2 -translate-y-1/2 rounded-full"
+                    style={{
+                      background:
+                        'radial-gradient(circle, rgba(255,250,224,0.95) 0%, rgba(232,196,112,0.55) 45%, rgba(232,196,112,0) 75%)',
+                    }}
+                  />
+                  {UNLOCK_SPARK_BURST.map((spark) => (
+                    <motion.span
+                      key={spark.id}
+                      initial={{ opacity: 1, x: 0, y: 0, scale: 0.35 }}
+                      animate={{
+                        opacity: [1, 0.95, 0],
+                        x: spark.x,
+                        y: spark.y,
+                        scale: [0.4, 1.35, 0.2],
+                      }}
+                      transition={{
+                        duration: 0.82,
+                        delay: spark.delay,
+                        ease: EASE_FOLIO,
+                      }}
+                      className="absolute top-1/2 left-1/2 rounded-full"
                       style={{
+                        width: `${spark.size}px`,
+                        height: `${spark.size}px`,
+                        marginLeft: `-${spark.size / 2}px`,
+                        marginTop: `-${spark.size / 2}px`,
                         background:
-                          'radial-gradient(circle, rgba(255,250,224,0.95) 0%, rgba(232,196,112,0.55) 45%, rgba(232,196,112,0) 75%)',
+                          'radial-gradient(circle, #FFFDF4 0%, #F0CC76 58%, rgba(201,162,85,0) 100%)',
+                        boxShadow: '0 0 10px 2px rgba(240,204,118,0.85)',
                       }}
                     />
-                    {UNLOCK_SPARK_BURST.map((spark) => (
-                      <motion.span
-                        key={spark.id}
-                        initial={{ opacity: 1, x: 0, y: 0, scale: 0.35 }}
-                        animate={{
-                          opacity: [1, 0.95, 0],
-                          x: spark.x,
-                          y: spark.y,
-                          scale: [0.4, 1.35, 0.2],
-                        }}
-                        transition={{
-                          duration: 0.82,
-                          delay: spark.delay,
-                          ease: EASE_FOLIO,
-                        }}
-                        className="absolute top-1/2 left-1/2 rounded-full"
-                        style={{
-                          width: `${spark.size}px`,
-                          height: `${spark.size}px`,
-                          marginLeft: `-${spark.size / 2}px`,
-                          marginTop: `-${spark.size / 2}px`,
-                          background:
-                            'radial-gradient(circle, #FFFDF4 0%, #F0CC76 58%, rgba(201,162,85,0) 100%)',
-                          boxShadow: '0 0 10px 2px rgba(240,204,118,0.85)',
-                        }}
-                      />
-                    ))}
-                  </div>
-                )}
-              </AnimatePresence>
+                  ))}
+                </div>
+              )}
+            </AnimatePresence>
 
-              {/* Floating 3D Interactive Golden Skeleton Key Trigger over the Sculpted Brass Keyhole */}
-              <AnimatePresence>
-                {!keepsakeUnlocked && (
-                  <motion.button
-                    key="keepsake-lock-trigger"
-                    type="button"
-                    onClick={handleUnlockKeepsake}
-                    aria-label="Turn the golden key to unlock our gift note"
-                    initial={{ opacity: 0, scale: 0.92 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    exit={{ opacity: 0, scale: 0.72 }}
-                    transition={{ duration: 0.28, ease: EASE_FOLIO }}
-                    whileHover={prefersReducedMotion ? undefined : { scale: 1.07 }}
-                    whileTap={prefersReducedMotion ? undefined : { scale: 0.95 }}
-                    style={{ transform: 'translateZ(38px)' }}
-                    className="absolute top-1/2 left-1/2 z-30 flex h-28 w-28 -translate-x-1/2 -translate-y-1/2 cursor-pointer items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8934A]"
-                  >
-                    {/* Fallback SVG keyhole only if photorealistic texture failed */}
-                    {doorsTextureFailed && (
-                      <OrnateKeyholePlateSvg className="h-[88px] w-[66px] drop-shadow-[0_8px_16px_rgba(62,50,40,0.28)]" />
-                    )}
-
-                    {/* Floating 3D Antique Skeleton Key that glides into the brass keyhole & twists 90deg */}
+            {/* Full-Box Interactive Golden Key Trigger Layer (unblocked by 3D transforms) */}
+            <AnimatePresence>
+              {!keepsakeUnlocked && (
+                <motion.button
+                  key="keepsake-lock-trigger"
+                  type="button"
+                  onClick={handleUnlockKeepsake}
+                  aria-label="Turn the golden key to unlock our gift note"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, scale: 0.88 }}
+                  transition={{ duration: 0.26, ease: EASE_FOLIO }}
+                  className="group absolute inset-0 z-40 flex cursor-pointer items-center justify-center rounded-[18px] bg-transparent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#B8934A]"
+                >
+                  {/* Warm inviting golden pulse behind the keyhole */}
+                  {!prefersReducedMotion && (
                     <motion.span
-                      className="pointer-events-none absolute"
-                      animate={
-                        keyTurning
-                          ? { x: 0, y: 0, rotate: 90, scale: 1.12 }
-                          : prefersReducedMotion
-                            ? { x: 30, y: -14, rotate: -34 }
-                            : {
-                                x: [30, 26, 30],
-                                y: [-14, -18, -14],
-                                rotate: [-34, -28, -34],
-                              }
-                      }
+                      aria-hidden="true"
+                      animate={{
+                        scale: keyTurning ? 1.55 : [0.92, 1.15, 0.92],
+                        opacity: keyTurning ? 0.85 : [0.22, 0.52, 0.22],
+                      }}
                       transition={
                         keyTurning
-                          ? { duration: 0.4, ease: EASE_FOLIO }
-                          : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }
+                          ? { duration: 0.35, ease: EASE_FOLIO }
+                          : { duration: 2.6, repeat: Infinity, ease: 'easeInOut' }
                       }
-                    >
-                      <AntiqueSkeletonKeySvg className="h-11 w-28 drop-shadow-[0_10px_14px_rgba(38,26,14,0.45)]" />
-                    </motion.span>
-                  </motion.button>
-                )}
-              </AnimatePresence>
-            </div>
-          </Interactive3DFolioTilt>
+                      className="pointer-events-none absolute h-20 w-20 rounded-full"
+                      style={{
+                        background:
+                          'radial-gradient(circle, rgba(255,244,196,0.72) 0%, rgba(226,186,98,0.28) 52%, rgba(226,186,98,0) 76%)',
+                      }}
+                    />
+                  )}
 
-          <p className="font-ui mt-4 text-[11px] font-medium tracking-[0.06em] text-[#8D6E3E]">
-            {keepsakeUnlocked
-              ? 'Our embossed keepsake folio is open'
-              : 'Tap the golden key to unlock our keepsake box'}
-          </p>
+                  {/* Fallback SVG keyhole only if photorealistic texture failed */}
+                  {doorsTextureFailed && (
+                    <OrnateKeyholePlateSvg className="pointer-events-none h-[88px] w-[66px] drop-shadow-[0_8px_16px_rgba(62,50,40,0.28)]" />
+                  )}
+
+                  {/* Floating Antique Skeleton Key that glides into the brass keyhole & twists 90deg */}
+                  <motion.span
+                    className="pointer-events-none relative flex items-center justify-center transition-transform duration-200 group-hover:scale-105 group-active:scale-95"
+                    animate={
+                      keyTurning
+                        ? { x: 0, y: 0, rotate: 90, scale: 1.14 }
+                        : prefersReducedMotion
+                          ? { x: 26, y: -12, rotate: -34, scale: 1 }
+                          : {
+                              x: [26, 22, 26],
+                              y: [-12, -16, -12],
+                              rotate: [-34, -28, -34],
+                              scale: 1,
+                            }
+                    }
+                    transition={
+                      keyTurning
+                        ? { duration: 0.4, ease: EASE_FOLIO }
+                        : { duration: 3.2, repeat: Infinity, ease: 'easeInOut' }
+                    }
+                  >
+                    <AntiqueSkeletonKeySvg className="h-11 w-28 drop-shadow-[0_10px_14px_rgba(38,26,14,0.48)]" />
+                  </motion.span>
+                </motion.button>
+              )}
+            </AnimatePresence>
+          </motion.div>
+
+          {keepsakeUnlocked ? (
+            <p className="font-ui mt-4 text-[11px] font-medium tracking-[0.06em] text-[#8D6E3E]">
+              Our embossed keepsake folio is open
+            </p>
+          ) : (
+            <button
+              type="button"
+              onClick={handleUnlockKeepsake}
+              className="font-ui mt-4 cursor-pointer bg-transparent text-[11px] font-medium tracking-[0.06em] text-[#8D6E3E] transition-colors hover:text-[#4A392B]"
+            >
+              Tap the golden key to unlock our keepsake box
+            </button>
+          )}
         </FolioLeafCard>
 
         {/* ============================================================

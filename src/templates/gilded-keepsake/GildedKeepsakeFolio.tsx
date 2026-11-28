@@ -478,12 +478,12 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
         </div>
       )}
 
-      {/* Full-viewport edge-to-edge scrollable stage */}
+      {/* Full-viewport edge-to-edge main content wrapper (bloomBurst fires when folio fully expands) */}
       <div
         ref={scrollContainerRef}
         className={`relative h-full w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           isScrollable
-            ? 'overflow-y-auto scroll-smooth'
+            ? 'animate-bloom-burst overflow-y-auto scroll-smooth'
             : 'overflow-hidden touch-none'
         }`}
       >
