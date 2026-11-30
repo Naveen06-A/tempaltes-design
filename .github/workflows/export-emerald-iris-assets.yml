@@ -1,0 +1,38 @@
+name: Temporary Emerald Iris Asset Export
+
+on:
+  push:
+    paths:
+      - ".github/workflows/export-emerald-iris-assets.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        asset:
+          - public/assets/aistudio/WhatsApp_Video_2026-11-30_at_13.47.46_3e50de2a.mp4
+          - src/assets/images/emerald_attire_velvet_salon_1796028439189.jpg
+          - src/assets/images/emerald_couple_florentine_lily_1796028433715.jpg
+          - src/assets/images/emerald_florence_palazzo_stay_1796028438003.jpg
+          - src/assets/images/emerald_welcome_palazzo_cloister_1796028434848.jpg
+    steps:
+      - uses: actions/checkout@v4
+      - name: Export original asset as base64
+        env:
+          ASSET_PATH: ${{ matrix.asset }}
+        run: |
+          python3 - <<'PY'
+          import base64, os
+          from pathlib import Path
+          path = Path(os.environ["ASSET_PATH"])
+          data = base64.b64encode(path.read_bytes()).decode("ascii")
+          print("ASSET_EXPORT_BEGIN:" + str(path))
+          for offset in range(0, len(data), 60000):
+              print(data[offset:offset + 60000])
+          print("ASSET_EXPORT_END:" + str(path))
+          PY
