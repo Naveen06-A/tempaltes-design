@@ -308,6 +308,7 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
   }, [clearTimers]);
 
   const handleTapToOpen = useCallback(() => {
+    if (!awaitingTapToOpen) return;
     const videoEl = videoRef.current;
     setAwaitingTapToOpen(false);
     if (!videoEl) {
@@ -342,6 +343,7 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
       });
   }, [
     armFiveSecondSafetyCap,
+    awaitingTapToOpen,
     beginBloomHandoff,
     content.musicEnabled,
     syncFiveSecondPlaybackRate,
@@ -471,13 +473,13 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
       data-template-id={template.id}
       data-opening-phase={phase}
     >
-      {/* Full-viewport edge-to-edge main content wrapper (bloomBurst fires when origami fully expands) */}
+      {/* Full-viewport edge-to-edge main content wrapper (vertical scroll only; bloomBurst fires when origami expands) */}
       <div
         ref={scrollContainerRef}
-        className={`relative h-full w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+        className={`relative h-full w-full overflow-x-hidden overscroll-x-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           isScrollable
-            ? 'animate-bloom-burst overflow-y-auto scroll-smooth'
-            : 'overflow-hidden touch-none'
+            ? 'animate-bloom-burst touch-pan-y overflow-y-auto scroll-smooth'
+            : 'touch-none overflow-y-hidden'
         }`}
       >
         {/* ==========================================================
@@ -590,48 +592,44 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
                 className="h-full w-full object-cover object-center"
                 aria-label="Origami envelope unfolding into a blooming paper flower"
               />
-
-              {/* Pure text-only "Tap to Open" trigger positioned cleanly below the blush pink origami rose */}
-              <AnimatePresence>
-                {awaitingTapToOpen && phase === 'opening' && (
-                  <motion.div
-                    key="tap-to-open-overlay"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, scale: 1.05 }}
-                    transition={{ duration: 0.28, ease: EASE_BLOOM }}
-                    className="absolute inset-0 z-20"
-                  >
-                    <div className="absolute top-[68%] left-1/2 -translate-x-1/2 -translate-y-1/2">
-                      <motion.button
-                        type="button"
-                        onClick={handleTapToOpen}
-                        animate={
-                          prefersReducedMotion
-                            ? undefined
-                            : { opacity: [0.78, 1, 0.78] }
-                        }
-                        transition={{
-                          duration: 2.2,
-                          repeat: Infinity,
-                          ease: 'easeInOut',
-                        }}
-                        whileHover={
-                          prefersReducedMotion ? undefined : { scale: 1.05 }
-                        }
-                        whileTap={
-                          prefersReducedMotion ? undefined : { scale: 0.96 }
-                        }
-                        className={PRIMARY_CTA_BUTTON_CLASS}
-                      >
-                        Tap to Open
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </motion.div>
           )}
+
+          {/* Full-screen touch/tap-anywhere trigger with pure text-only "Tap to Open" cue */}
+          <AnimatePresence>
+            {!skipOpening &&
+              !prefersReducedMotion &&
+              awaitingTapToOpen &&
+              phase === 'opening' && (
+                <motion.button
+                  key="tap-to-open-overlay"
+                  type="button"
+                  onClick={handleTapToOpen}
+                  aria-label="Tap anywhere on screen to open the wedding invitation"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, scale: 1.04 }}
+                  transition={{ duration: 0.28, ease: EASE_BLOOM }}
+                  className="absolute inset-0 z-20 flex cursor-pointer items-center justify-center bg-transparent focus-visible:outline-none"
+                >
+                  <motion.span
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : { opacity: [0.78, 1, 0.78] }
+                    }
+                    transition={{
+                      duration: 2.2,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                    className={`${PRIMARY_CTA_BUTTON_CLASS} pointer-events-none absolute top-[68%] left-1/2 -translate-x-1/2 -translate-y-1/2`}
+                  >
+                    Tap to Open
+                  </motion.span>
+                </motion.button>
+              )}
+          </AnimatePresence>
 
           {/* LAYER 3: FAST, SILKY IVORY-PAPER CROSS-FADE TRANSITION OVERLAY */}
           <AnimatePresence>

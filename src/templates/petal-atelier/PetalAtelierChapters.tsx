@@ -580,7 +580,7 @@ export const PetalAtelierChapters: React.FC<PetalAtelierChaptersProps> = ({
   };
 
   return (
-    <div className="paper-grain relative w-full bg-gradient-to-b from-[#F4E7DC] via-[#FAF4EC] to-[#F6EEE5] text-[#6B5147]">
+    <div className="paper-grain relative w-full max-w-full overflow-x-hidden bg-gradient-to-b from-[#F4E7DC] via-[#FAF4EC] to-[#F6EEE5] text-[#6B5147]">
       {/* Seamless soft top petal-to-paper botanical blend */}
       <div
         className="pointer-events-none h-10 w-full bg-gradient-to-b from-[#DFB8B0]/45 via-[#F4E7DC]/80 to-transparent"

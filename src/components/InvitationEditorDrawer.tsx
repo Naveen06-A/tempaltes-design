@@ -12,12 +12,14 @@ import type {
   RsvpSubmission,
 } from '../types/invitation';
 import {
+  EMERALD_IRIS_TEMPLATE_ID,
   GILDED_KEEPSAKE_TEMPLATE_ID,
   TEMPLATE_REGISTRY,
   buildMapsUrl,
 } from '../templates/registry';
 import { PetalAtelierPreviewCard } from '../templates/petal-atelier/PetalAtelierPreviewCard';
 import { GildedKeepsakePreviewCard } from '../templates/gilded-keepsake/GildedKeepsakePreviewCard';
+import { EmeraldIrisPreviewCard } from '../templates/emerald-iris/EmeraldIrisPreviewCard';
 
 type EditorTab = 'details' | 'suite' | 'rsvp' | 'templates';
 
@@ -65,24 +67,34 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = ({
     0,
   );
 
+  const isEmeraldTemplate = template.id === EMERALD_IRIS_TEMPLATE_ID;
   const isGildedTemplate = template.id === GILDED_KEEPSAKE_TEMPLATE_ID;
-  const paletteEntries = isGildedTemplate
+  const paletteEntries = isEmeraldTemplate
     ? [
-        { label: 'Linen', hex: template.palette.primaryBlush },
-        { label: 'Gardenia Sage', hex: template.palette.dustyRose },
-        { label: 'Champagne', hex: template.palette.peach },
-        { label: 'Antique Gold', hex: template.palette.champagneGold },
-        { label: 'Alabaster', hex: template.palette.ivory },
-        { label: 'Espresso', hex: template.palette.warmCocoa },
+        { label: 'Emerald Velvet', hex: template.palette.primaryBlush },
+        { label: 'Tuscan Cypress', hex: template.palette.dustyRose },
+        { label: 'Porcelain Silk', hex: template.palette.ivory },
+        { label: '24k Gold', hex: template.palette.champagneGold },
+        { label: 'Gilded Glow', hex: template.palette.lightGold },
+        { label: 'Deep Forest', hex: template.palette.warmCocoa },
       ]
-    : [
-        { label: 'Blush', hex: template.palette.primaryBlush },
-        { label: 'Dusty Rose', hex: template.palette.dustyRose },
-        { label: 'Peach', hex: template.palette.peach },
-        { label: 'Gold', hex: template.palette.champagneGold },
-        { label: 'Ivory', hex: template.palette.ivory },
-        { label: 'Deep Rose', hex: template.palette.deepRose },
-      ];
+    : isGildedTemplate
+      ? [
+          { label: 'Linen', hex: template.palette.primaryBlush },
+          { label: 'Gardenia Sage', hex: template.palette.dustyRose },
+          { label: 'Champagne', hex: template.palette.peach },
+          { label: 'Antique Gold', hex: template.palette.champagneGold },
+          { label: 'Alabaster', hex: template.palette.ivory },
+          { label: 'Espresso', hex: template.palette.warmCocoa },
+        ]
+      : [
+          { label: 'Blush', hex: template.palette.primaryBlush },
+          { label: 'Dusty Rose', hex: template.palette.dustyRose },
+          { label: 'Peach', hex: template.palette.peach },
+          { label: 'Gold', hex: template.palette.champagneGold },
+          { label: 'Ivory', hex: template.palette.ivory },
+          { label: 'Deep Rose', hex: template.palette.deepRose },
+        ];
 
   return (
     <aside
@@ -157,8 +169,8 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = ({
         </div>
       </div>
 
-      {/* Scrollable Editor Content */}
-      <div className="flex-1 overflow-y-auto px-5 py-5">
+      {/* Scrollable Editor Content (vertical scroll only) */}
+      <div className="flex-1 overflow-x-hidden overflow-y-auto overscroll-x-none touch-pan-y px-5 py-5">
         {activeTab === 'details' && (
           <div className="space-y-4">
             <div className="grid grid-cols-3 gap-3">
@@ -814,6 +826,17 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = ({
                   onSelectTemplate(item.id);
                   if (window.innerWidth < 1024) onClose();
                 };
+                if (item.id === EMERALD_IRIS_TEMPLATE_ID) {
+                  return (
+                    <EmeraldIrisPreviewCard
+                      key={item.id}
+                      template={item}
+                      content={previewContent}
+                      selected={item.id === template.id}
+                      onSelect={handleChoose}
+                    />
+                  );
+                }
                 return item.id === GILDED_KEEPSAKE_TEMPLATE_ID ? (
                   <GildedKeepsakePreviewCard
                     key={item.id}

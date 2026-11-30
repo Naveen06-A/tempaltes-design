@@ -294,6 +294,7 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
   }, [clearTimers]);
 
   const handleTapToOpen = useCallback(() => {
+    if (!awaitingTapToOpen) return;
     const videoEl = videoRef.current;
     setAwaitingTapToOpen(false);
     if (!videoEl) {
@@ -331,6 +332,7 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
       });
   }, [
     armFiveSecondSafetyCap,
+    awaitingTapToOpen,
     beginKeepsakeHandoff,
     content.musicEnabled,
     syncFiveSecondPlaybackRate,
@@ -478,13 +480,13 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
         </div>
       )}
 
-      {/* Full-viewport edge-to-edge main content wrapper (bloomBurst fires when folio fully expands) */}
+      {/* Full-viewport edge-to-edge main content wrapper (vertical scroll only; bloomBurst fires when folio expands) */}
       <div
         ref={scrollContainerRef}
-        className={`relative h-full w-full [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+        className={`relative h-full w-full overflow-x-hidden overscroll-x-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           isScrollable
-            ? 'animate-bloom-burst overflow-y-auto scroll-smooth'
-            : 'overflow-hidden touch-none'
+            ? 'animate-bloom-burst touch-pan-y overflow-y-auto scroll-smooth'
+            : 'touch-none overflow-y-hidden'
         }`}
       >
         {/* ==========================================================
@@ -582,48 +584,44 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
                 className="h-full w-full object-cover object-center"
                 aria-label="Antique golden key unlocking an embossed ivory keepsake book"
               />
-
-              {/* Pure text-only "Tap to Open" positioned right below the antique brass keyhole */}
-              <AnimatePresence>
-                {awaitingTapToOpen && phase === 'opening' && (
-                  <motion.div
-                    key="gilded-tap-to-open"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0, scale: 1.04 }}
-                    transition={{ duration: 0.24, ease: EASE_FOLIO }}
-                    className="absolute inset-0 z-20"
-                  >
-                    <div className="absolute top-[68%] left-1/2 -translate-x-1/2 -translate-y-1/2">
-                      <motion.button
-                        type="button"
-                        onClick={handleTapToOpen}
-                        animate={
-                          prefersReducedMotion
-                            ? undefined
-                            : { opacity: [0.8, 1, 0.8] }
-                        }
-                        transition={{
-                          duration: 2.2,
-                          repeat: Infinity,
-                          ease: 'easeInOut',
-                        }}
-                        whileHover={
-                          prefersReducedMotion ? undefined : { scale: 1.05 }
-                        }
-                        whileTap={
-                          prefersReducedMotion ? undefined : { scale: 0.96 }
-                        }
-                        className={PRIMARY_TEXT_CTA_CLASS}
-                      >
-                        Tap to Open
-                      </motion.button>
-                    </div>
-                  </motion.div>
-                )}
-              </AnimatePresence>
             </motion.div>
           )}
+
+          {/* Full-screen touch/tap-anywhere trigger with pure text-only "Tap to Open" cue */}
+          <AnimatePresence>
+            {!skipOpening &&
+              !prefersReducedMotion &&
+              awaitingTapToOpen &&
+              phase === 'opening' && (
+                <motion.button
+                  key="gilded-tap-to-open"
+                  type="button"
+                  onClick={handleTapToOpen}
+                  aria-label="Tap anywhere on screen to open the wedding invitation"
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  exit={{ opacity: 0, scale: 1.04 }}
+                  transition={{ duration: 0.24, ease: EASE_FOLIO }}
+                  className="absolute inset-0 z-20 flex cursor-pointer items-center justify-center bg-transparent focus-visible:outline-none"
+                >
+                  <motion.span
+                    animate={
+                      prefersReducedMotion
+                        ? undefined
+                        : { opacity: [0.8, 1, 0.8] }
+                    }
+                    transition={{
+                      duration: 2.2,
+                      repeat: Infinity,
+                      ease: 'easeInOut',
+                    }}
+                    className={`${PRIMARY_TEXT_CTA_CLASS} pointer-events-none absolute top-[68%] left-1/2 -translate-x-1/2 -translate-y-1/2`}
+                  >
+                    Tap to Open
+                  </motion.span>
+                </motion.button>
+              )}
+          </AnimatePresence>
 
           {/* LAYER 3: Floating Golden Firefly Sparks */}
           {showCoverTypography && (

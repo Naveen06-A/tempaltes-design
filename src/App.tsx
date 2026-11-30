@@ -7,6 +7,7 @@ import type {
   SupportedLanguage,
 } from './types/invitation';
 import {
+  EMERALD_IRIS_TEMPLATE_ID,
   GILDED_KEEPSAKE_TEMPLATE_ID,
   TEMPLATE_REGISTRY,
   getTemplateById,
@@ -75,7 +76,7 @@ function loadStoredRsvps(): RsvpSubmission[] {
 
 export default function App() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
-    GILDED_KEEPSAKE_TEMPLATE_ID,
+    EMERALD_IRIS_TEMPLATE_ID,
   );
   const [contentByTemplate, setContentByTemplate] =
     useState<ContentByTemplate>(loadStoredContentMap);
@@ -156,6 +157,7 @@ export default function App() {
     [activeTemplate],
   );
 
+  const isEmeraldTheme = activeTemplate.id === EMERALD_IRIS_TEMPLATE_ID;
   const isGildedTheme = activeTemplate.id === GILDED_KEEPSAKE_TEMPLATE_ID;
 
   const editorTrigger =
@@ -166,22 +168,34 @@ export default function App() {
         aria-label={editorOpen ? 'Close invitation editor' : 'Customize invitation and templates'}
         aria-expanded={editorOpen}
         title="Customize Invitation & Templates"
-        className={`flex h-11 w-11 items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200 active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 ${
-          isGildedTheme
-            ? 'border-[#C9A660]/90 bg-[#FBF7EF]/88 text-[#4A392B] shadow-[0_6px_18px_rgba(62,50,40,0.22)] hover:bg-[#FBF7EF] focus-visible:outline-[#B8934A]'
-            : 'border-[#C7A56B]/85 bg-[#F6EEE5]/88 text-[#6B5147] shadow-[0_6px_18px_rgba(60,41,37,0.22)] hover:bg-[#F6EEE5] focus-visible:outline-[#C7A56B]'
+        className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200 active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 ${
+          isEmeraldTheme
+            ? 'border-[#D6B05B]/90 bg-[#0F3526]/88 text-[#F5DFA0] shadow-[0_6px_18px_rgba(6,22,15,0.34)] hover:bg-[#164632] focus-visible:outline-[#E4C476]'
+            : isGildedTheme
+              ? 'border-[#C9A660]/90 bg-[#FBF7EF]/88 text-[#4A392B] shadow-[0_6px_18px_rgba(62,50,40,0.22)] hover:bg-[#FBF7EF] focus-visible:outline-[#B8934A]'
+              : 'border-[#C7A56B]/85 bg-[#F6EEE5]/88 text-[#6B5147] shadow-[0_6px_18px_rgba(60,41,37,0.22)] hover:bg-[#F6EEE5] focus-visible:outline-[#C7A56B]'
         }`}
       >
         <SlidersHorizontal
-          className={`h-4 w-4 ${isGildedTheme ? 'text-[#9E7834]' : 'text-[#8C4F50]'}`}
+          className={`h-4 w-4 ${
+            isEmeraldTheme
+              ? 'text-[#F5DFA0]'
+              : isGildedTheme
+                ? 'text-[#9E7834]'
+                : 'text-[#8C4F50]'
+          }`}
         />
       </button>
     ) : null;
 
   return (
     <main
-      className={`relative flex h-[100dvh] w-full overflow-hidden ${
-        isGildedTheme ? 'bg-[#EAE0D2]' : 'bg-[#E6D3C9]'
+      className={`relative flex h-[100dvh] w-full max-w-full overflow-hidden ${
+        isEmeraldTheme
+          ? 'bg-[#0E2E21]'
+          : isGildedTheme
+            ? 'bg-[#EAE0D2]'
+            : 'bg-[#E6D3C9]'
       }`}
     >
       {/* Primary Full-Screen Invitation Experience */}
