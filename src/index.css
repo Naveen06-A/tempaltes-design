@@ -416,9 +416,56 @@
   will-change: transform;
 }
 
+@keyframes lilacDevelopIn {
+  0% {
+    opacity: 0;
+    filter: blur(4px) brightness(1.18);
+    transform: perspective(1000px) translate3d(0, 10px, 0) scale(0.95);
+  }
+  65% {
+    opacity: 1;
+    filter: blur(0.4px) brightness(1.03);
+    transform: perspective(1000px) translate3d(0, -1px, 0) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px) brightness(1);
+    transform: perspective(1000px) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-lilac-develop-in {
+  animation: lilacDevelopIn 0.68s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+@keyframes doveRiseIn {
+  0% {
+    opacity: 0;
+    transform: perspective(1000px) translate3d(0, 20px, 0) scale(0.95);
+  }
+  70% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, -2px, 0) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1000px) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.animate-dove-rise-in {
+  animation: doveRiseIn 0.56s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: center bottom;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-origami-bloom-in,
   .animate-gilded-folio-in,
+  .animate-lilac-develop-in,
+  .animate-dove-rise-in,
   .animate-golden-sparkle,
   .animate-key-3d,
   .animate-cinema-pan,

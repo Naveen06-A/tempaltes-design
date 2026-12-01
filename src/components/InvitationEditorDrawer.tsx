@@ -12,14 +12,18 @@ import type {
   RsvpSubmission,
 } from '../types/invitation';
 import {
+  DOVE_DISPATCH_TEMPLATE_ID,
   EMERALD_IRIS_TEMPLATE_ID,
   GILDED_KEEPSAKE_TEMPLATE_ID,
+  LILAC_LUMIERE_TEMPLATE_ID,
   TEMPLATE_REGISTRY,
   buildMapsUrl,
 } from '../templates/registry';
 import { PetalAtelierPreviewCard } from '../templates/petal-atelier/PetalAtelierPreviewCard';
 import { GildedKeepsakePreviewCard } from '../templates/gilded-keepsake/GildedKeepsakePreviewCard';
 import { EmeraldIrisPreviewCard } from '../templates/emerald-iris/EmeraldIrisPreviewCard';
+import { LilacLumierePreviewCard } from '../templates/lilac-lumiere/LilacLumierePreviewCard';
+import { DoveDispatchPreviewCard } from '../templates/dove-dispatch/DoveDispatchPreviewCard';
 
 type EditorTab = 'details' | 'suite' | 'rsvp' | 'templates';
 
@@ -67,34 +71,54 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = ({
     0,
   );
 
+  const isDoveTemplate = template.id === DOVE_DISPATCH_TEMPLATE_ID;
+  const isLilacTemplate = template.id === LILAC_LUMIERE_TEMPLATE_ID;
   const isEmeraldTemplate = template.id === EMERALD_IRIS_TEMPLATE_ID;
   const isGildedTemplate = template.id === GILDED_KEEPSAKE_TEMPLATE_ID;
-  const paletteEntries = isEmeraldTemplate
+  const paletteEntries = isDoveTemplate
     ? [
-        { label: 'Emerald Velvet', hex: template.palette.primaryBlush },
-        { label: 'Tuscan Cypress', hex: template.palette.dustyRose },
-        { label: 'Porcelain Silk', hex: template.palette.ivory },
-        { label: '24k Gold', hex: template.palette.champagneGold },
-        { label: 'Gilded Glow', hex: template.palette.lightGold },
-        { label: 'Deep Forest', hex: template.palette.warmCocoa },
+        { label: 'Carrara Ivory', hex: template.palette.primaryBlush },
+        { label: 'Olive Laurel', hex: template.palette.dustyRose },
+        { label: 'Sunset Apricot', hex: template.palette.peach },
+        { label: 'Beeswax Gold', hex: template.palette.champagneGold },
+        { label: 'Warm Marble', hex: template.palette.ivory },
+        { label: 'Coastal Cypress', hex: template.palette.deepRose },
       ]
-    : isGildedTemplate
+    : isLilacTemplate
       ? [
-          { label: 'Linen', hex: template.palette.primaryBlush },
-          { label: 'Gardenia Sage', hex: template.palette.dustyRose },
-          { label: 'Champagne', hex: template.palette.peach },
-          { label: 'Antique Gold', hex: template.palette.champagneGold },
-          { label: 'Alabaster', hex: template.palette.ivory },
-          { label: 'Espresso', hex: template.palette.warmCocoa },
+          { label: 'Wisteria Silk', hex: template.palette.primaryBlush },
+          { label: 'Eucalyptus Sage', hex: template.palette.dustyRose },
+          { label: 'Lavender Mist', hex: template.palette.peach },
+          { label: 'Periwinkle', hex: template.palette.champagneGold },
+          { label: 'Pearl Paper', hex: template.palette.ivory },
+          { label: 'Plum Ink', hex: template.palette.warmCocoa },
         ]
-      : [
-          { label: 'Blush', hex: template.palette.primaryBlush },
-          { label: 'Dusty Rose', hex: template.palette.dustyRose },
-          { label: 'Peach', hex: template.palette.peach },
-          { label: 'Gold', hex: template.palette.champagneGold },
-          { label: 'Ivory', hex: template.palette.ivory },
-          { label: 'Deep Rose', hex: template.palette.deepRose },
-        ];
+      : isEmeraldTemplate
+        ? [
+            { label: 'Emerald Velvet', hex: template.palette.primaryBlush },
+            { label: 'Tuscan Cypress', hex: template.palette.dustyRose },
+            { label: 'Porcelain Silk', hex: template.palette.ivory },
+            { label: '24k Gold', hex: template.palette.champagneGold },
+            { label: 'Gilded Glow', hex: template.palette.lightGold },
+            { label: 'Deep Forest', hex: template.palette.warmCocoa },
+          ]
+        : isGildedTemplate
+          ? [
+              { label: 'Linen', hex: template.palette.primaryBlush },
+              { label: 'Gardenia Sage', hex: template.palette.dustyRose },
+              { label: 'Champagne', hex: template.palette.peach },
+              { label: 'Antique Gold', hex: template.palette.champagneGold },
+              { label: 'Alabaster', hex: template.palette.ivory },
+              { label: 'Espresso', hex: template.palette.warmCocoa },
+            ]
+          : [
+              { label: 'Blush', hex: template.palette.primaryBlush },
+              { label: 'Dusty Rose', hex: template.palette.dustyRose },
+              { label: 'Peach', hex: template.palette.peach },
+              { label: 'Gold', hex: template.palette.champagneGold },
+              { label: 'Ivory', hex: template.palette.ivory },
+              { label: 'Deep Rose', hex: template.palette.deepRose },
+            ];
 
   return (
     <aside
@@ -826,6 +850,28 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = ({
                   onSelectTemplate(item.id);
                   if (window.innerWidth < 1024) onClose();
                 };
+                if (item.id === DOVE_DISPATCH_TEMPLATE_ID) {
+                  return (
+                    <DoveDispatchPreviewCard
+                      key={item.id}
+                      template={item}
+                      content={previewContent}
+                      selected={item.id === template.id}
+                      onSelect={handleChoose}
+                    />
+                  );
+                }
+                if (item.id === LILAC_LUMIERE_TEMPLATE_ID) {
+                  return (
+                    <LilacLumierePreviewCard
+                      key={item.id}
+                      template={item}
+                      content={previewContent}
+                      selected={item.id === template.id}
+                      onSelect={handleChoose}
+                    />
+                  );
+                }
                 if (item.id === EMERALD_IRIS_TEMPLATE_ID) {
                   return (
                     <EmeraldIrisPreviewCard
