@@ -7,10 +7,12 @@ import type {
   SupportedLanguage,
 } from './types/invitation';
 import {
+  AQUA_BLOOM_TEMPLATE_ID,
   DOVE_DISPATCH_TEMPLATE_ID,
   EMERALD_IRIS_TEMPLATE_ID,
   GILDED_KEEPSAKE_TEMPLATE_ID,
   LILAC_LUMIERE_TEMPLATE_ID,
+  VELVET_SOLITAIRE_TEMPLATE_ID,
   TEMPLATE_REGISTRY,
   getTemplateById,
 } from './templates/registry';
@@ -78,7 +80,7 @@ function loadStoredRsvps(): RsvpSubmission[] {
 
 export default function App() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
-    DOVE_DISPATCH_TEMPLATE_ID,
+    AQUA_BLOOM_TEMPLATE_ID,
   );
   const [contentByTemplate, setContentByTemplate] =
     useState<ContentByTemplate>(loadStoredContentMap);
@@ -159,6 +161,8 @@ export default function App() {
     [activeTemplate],
   );
 
+  const isAquaTheme = activeTemplate.id === AQUA_BLOOM_TEMPLATE_ID;
+  const isVelvetTheme = activeTemplate.id === VELVET_SOLITAIRE_TEMPLATE_ID;
   const isDoveTheme = activeTemplate.id === DOVE_DISPATCH_TEMPLATE_ID;
   const isLilacTheme = activeTemplate.id === LILAC_LUMIERE_TEMPLATE_ID;
   const isEmeraldTheme = activeTemplate.id === EMERALD_IRIS_TEMPLATE_ID;
@@ -173,28 +177,36 @@ export default function App() {
         aria-expanded={editorOpen}
         title="Customize Invitation & Templates"
         className={`flex h-11 w-11 cursor-pointer items-center justify-center rounded-full border backdrop-blur-md transition-all duration-200 active:scale-[0.95] focus-visible:outline-2 focus-visible:outline-offset-2 ${
-          isDoveTheme
-            ? 'border-[#C9A865] bg-[#FFFDF8]/88 text-[#355138] shadow-[0_6px_18px_rgba(68,54,30,0.2)] hover:bg-[#FFFDF8] focus-visible:outline-[#C4963F]'
-            : isLilacTheme
-              ? 'border-[#C6B7E0] bg-[#FDFBFE]/88 text-[#4B3A63] shadow-[0_6px_18px_rgba(59,46,77,0.18)] hover:bg-[#FDFBFE] focus-visible:outline-[#8B7BB8]'
-              : isEmeraldTheme
-                ? 'border-[#D6B05B]/90 bg-[#0F3526]/88 text-[#F5DFA0] shadow-[0_6px_18px_rgba(6,22,15,0.34)] hover:bg-[#164632] focus-visible:outline-[#E4C476]'
-                : isGildedTheme
-                  ? 'border-[#C9A660]/90 bg-[#FBF7EF]/88 text-[#4A392B] shadow-[0_6px_18px_rgba(62,50,40,0.22)] hover:bg-[#FBF7EF] focus-visible:outline-[#B8934A]'
-                  : 'border-[#C7A56B]/85 bg-[#F6EEE5]/88 text-[#6B5147] shadow-[0_6px_18px_rgba(60,41,37,0.22)] hover:bg-[#F6EEE5] focus-visible:outline-[#C7A56B]'
+          isAquaTheme
+            ? 'border-[#A8D1D0] bg-[#F8FCFB]/88 text-[#163C40] shadow-[0_6px_18px_rgba(22,60,64,0.16)] hover:bg-[#FFFFFF] focus-visible:outline-[#4F9697]'
+            : isVelvetTheme
+              ? 'border-[#C7D2E3] bg-[#FAFBFD]/88 text-[#5C3847] shadow-[0_6px_18px_rgba(36,43,58,0.18)] hover:bg-[#FFFFFF] focus-visible:outline-[#9E6B7B]'
+              : isDoveTheme
+                ? 'border-[#C9A865] bg-[#FFFDF8]/88 text-[#355138] shadow-[0_6px_18px_rgba(68,54,30,0.2)] hover:bg-[#FFFDF8] focus-visible:outline-[#C4963F]'
+                : isLilacTheme
+                  ? 'border-[#C6B7E0] bg-[#FDFBFE]/88 text-[#4B3A63] shadow-[0_6px_18px_rgba(59,46,77,0.18)] hover:bg-[#FDFBFE] focus-visible:outline-[#8B7BB8]'
+                  : isEmeraldTheme
+                    ? 'border-[#D6B05B]/90 bg-[#0F3526]/88 text-[#F5DFA0] shadow-[0_6px_18px_rgba(6,22,15,0.34)] hover:bg-[#164632] focus-visible:outline-[#E4C476]'
+                    : isGildedTheme
+                      ? 'border-[#C9A660]/90 bg-[#FBF7EF]/88 text-[#4A392B] shadow-[0_6px_18px_rgba(62,50,40,0.22)] hover:bg-[#FBF7EF] focus-visible:outline-[#B8934A]'
+                      : 'border-[#C7A56B]/85 bg-[#F6EEE5]/88 text-[#6B5147] shadow-[0_6px_18px_rgba(60,41,37,0.22)] hover:bg-[#F6EEE5] focus-visible:outline-[#C7A56B]'
         }`}
       >
         <SlidersHorizontal
           className={`h-4 w-4 ${
-            isDoveTheme
-              ? 'text-[#4A6648]'
-              : isLilacTheme
-                ? 'text-[#7D6BA8]'
-                : isEmeraldTheme
-                  ? 'text-[#F5DFA0]'
-                  : isGildedTheme
-                    ? 'text-[#9E7834]'
-                    : 'text-[#8C4F50]'
+            isAquaTheme
+              ? 'text-[#2C7274]'
+              : isVelvetTheme
+                ? 'text-[#7F4F60]'
+                : isDoveTheme
+                  ? 'text-[#4A6648]'
+                  : isLilacTheme
+                    ? 'text-[#7D6BA8]'
+                    : isEmeraldTheme
+                      ? 'text-[#F5DFA0]'
+                      : isGildedTheme
+                        ? 'text-[#9E7834]'
+                        : 'text-[#8C4F50]'
           }`}
         />
       </button>
@@ -203,15 +215,19 @@ export default function App() {
   return (
     <main
       className={`relative flex h-[100dvh] w-full max-w-full overflow-hidden ${
-        isDoveTheme
-          ? 'bg-[#EFE8DA]'
-          : isLilacTheme
-            ? 'bg-[#EFEAF5]'
-            : isEmeraldTheme
-              ? 'bg-[#0E2E21]'
-              : isGildedTheme
-                ? 'bg-[#EAE0D2]'
-                : 'bg-[#E6D3C9]'
+        isAquaTheme
+          ? 'bg-[#DFEEED]'
+          : isVelvetTheme
+            ? 'bg-[#E9EEF5]'
+            : isDoveTheme
+              ? 'bg-[#EFE8DA]'
+              : isLilacTheme
+                ? 'bg-[#EFEAF5]'
+                : isEmeraldTheme
+                  ? 'bg-[#0E2E21]'
+                  : isGildedTheme
+                    ? 'bg-[#EAE0D2]'
+                    : 'bg-[#E6D3C9]'
       }`}
     >
       {/* Primary Full-Screen Invitation Experience */}

@@ -461,11 +461,219 @@
   will-change: transform, opacity;
 }
 
+@keyframes solitairePrismIn {
+  0% {
+    opacity: 0;
+    filter: brightness(1.22);
+    transform: perspective(1100px) translate3d(0, 14px, 0) scale(0.94);
+  }
+  65% {
+    opacity: 1;
+    filter: brightness(1.04);
+    transform: perspective(1100px) translate3d(0, -1px, 0) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+    transform: perspective(1100px) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes prismLightSweep {
+  0% {
+    transform: translateX(-160%) skewX(-24deg);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.62;
+  }
+  72% {
+    opacity: 0.48;
+  }
+  100% {
+    transform: translateX(240%) skewX(-24deg);
+    opacity: 0;
+  }
+}
+
+@keyframes pearlFloatRise {
+  0% {
+    transform: translate3d(0, 18px, 0) scale(0.75);
+    opacity: 0;
+  }
+  18% {
+    opacity: 0.92;
+  }
+  55% {
+    transform: translate3d(var(--pearl-drift-x, 10px), -34px, 0) scale(1.06);
+    opacity: 0.85;
+  }
+  100% {
+    transform: translate3d(calc(var(--pearl-drift-x, 10px) * -0.6), -92px, 0) scale(0.68);
+    opacity: 0;
+  }
+}
+
+@keyframes diamondStarTwinkle {
+  0%,
+  100% {
+    transform: scale(0.72) rotate(0deg);
+    opacity: 0.32;
+  }
+  50% {
+    transform: scale(1.18) rotate(22deg);
+    opacity: 0.95;
+  }
+}
+
+.animate-solitaire-prism-in {
+  animation: solitairePrismIn 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+.animate-prism-sweep {
+  animation: prismLightSweep 5.2s cubic-bezier(0.22, 1, 0.36, 1) 0.6s infinite;
+  will-change: transform, opacity;
+}
+
+.animate-pearl-float {
+  animation: pearlFloatRise var(--pearl-duration, 7.2s) ease-in-out infinite;
+  animation-delay: var(--pearl-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-diamond-twinkle {
+  animation: diamondStarTwinkle var(--twinkle-duration, 3.4s) ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.octagonal-facet-clip {
+  clip-path: polygon(16% 0%, 84% 0%, 100% 16%, 100% 84%, 84% 100%, 16% 100%, 0% 84%, 0% 16%);
+}
+
+@keyframes aquaRippleIn {
+  0% {
+    opacity: 0;
+    filter: blur(2.5px);
+    transform: perspective(1200px) translate3d(0, 14px, -36px) rotateX(8deg) scale(0.94);
+  }
+  68% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: perspective(1200px) translate3d(0, -1px, 6px) rotateX(-1deg) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes waterRippleExpand {
+  0% {
+    transform: perspective(900px) rotateX(58deg) scale(0.32);
+    opacity: 0.78;
+  }
+  70% {
+    opacity: 0.32;
+  }
+  100% {
+    transform: perspective(900px) rotateX(58deg) scale(1.75);
+    opacity: 0;
+  }
+}
+
+@keyframes aquaBubbleAscend {
+  0% {
+    transform: perspective(700px) translate3d(0, 22px, -16px) scale(0.68);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.88;
+  }
+  58% {
+    transform: perspective(700px) translate3d(var(--bubble-drift-x, 12px), -42px, 24px) scale(1.08);
+    opacity: 0.8;
+  }
+  100% {
+    transform: perspective(700px) translate3d(calc(var(--bubble-drift-x, 12px) * -0.5), -108px, 6px) scale(0.62);
+    opacity: 0;
+  }
+}
+
+@keyframes orbBuoyantFloat {
+  0%,
+  100% {
+    transform: perspective(800px) translate3d(0, 0, 0) rotateX(4deg) rotateY(-4deg);
+  }
+  50% {
+    transform: perspective(800px) translate3d(0, -6px, 14px) rotateX(-4deg) rotateY(4deg);
+  }
+}
+
+@keyframes causticGlint {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.5;
+  }
+  70% {
+    opacity: 0.38;
+  }
+  100% {
+    transform: translateX(240%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.animate-aqua-ripple-in {
+  animation: aquaRippleIn 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+.animate-water-ripple-ring {
+  animation: waterRippleExpand var(--ripple-duration, 3.6s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: var(--ripple-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-aqua-bubble {
+  animation: aquaBubbleAscend var(--bubble-duration, 7.6s) ease-in-out infinite;
+  animation-delay: var(--bubble-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-orb-buoyant {
+  animation: orbBuoyantFloat var(--orb-duration, 4.8s) ease-in-out infinite;
+  animation-delay: var(--orb-delay, 0s);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-caustic-glint {
+  animation: causticGlint 5.8s cubic-bezier(0.22, 1, 0.36, 1) 0.8s infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-origami-bloom-in,
   .animate-gilded-folio-in,
   .animate-lilac-develop-in,
   .animate-dove-rise-in,
+  .animate-solitaire-prism-in,
+  .animate-aqua-ripple-in,
+  .animate-water-ripple-ring,
+  .animate-aqua-bubble,
+  .animate-orb-buoyant,
+  .animate-caustic-glint,
+  .animate-prism-sweep,
+  .animate-pearl-float,
+  .animate-diamond-twinkle,
   .animate-golden-sparkle,
   .animate-key-3d,
   .animate-cinema-pan,

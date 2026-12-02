@@ -12,10 +12,12 @@ import type {
   RsvpSubmission,
 } from '../types/invitation';
 import {
+  AQUA_BLOOM_TEMPLATE_ID,
   DOVE_DISPATCH_TEMPLATE_ID,
   EMERALD_IRIS_TEMPLATE_ID,
   GILDED_KEEPSAKE_TEMPLATE_ID,
   LILAC_LUMIERE_TEMPLATE_ID,
+  VELVET_SOLITAIRE_TEMPLATE_ID,
   TEMPLATE_REGISTRY,
   buildMapsUrl,
 } from '../templates/registry';
@@ -24,6 +26,8 @@ import { GildedKeepsakePreviewCard } from '../templates/gilded-keepsake/GildedKe
 import { EmeraldIrisPreviewCard } from '../templates/emerald-iris/EmeraldIrisPreviewCard';
 import { LilacLumierePreviewCard } from '../templates/lilac-lumiere/LilacLumierePreviewCard';
 import { DoveDispatchPreviewCard } from '../templates/dove-dispatch/DoveDispatchPreviewCard';
+import { VelvetSolitairePreviewCard } from '../templates/velvet-solitaire/VelvetSolitairePreviewCard';
+import { AquaBloomPreviewCard } from '../templates/aqua-bloom/AquaBloomPreviewCard';
 
 type EditorTab = 'details' | 'suite' | 'rsvp' | 'templates';
 
@@ -71,11 +75,31 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = ({
     0,
   );
 
+  const isAquaTemplate = template.id === AQUA_BLOOM_TEMPLATE_ID;
+  const isVelvetTemplate = template.id === VELVET_SOLITAIRE_TEMPLATE_ID;
   const isDoveTemplate = template.id === DOVE_DISPATCH_TEMPLATE_ID;
   const isLilacTemplate = template.id === LILAC_LUMIERE_TEMPLATE_ID;
   const isEmeraldTemplate = template.id === EMERALD_IRIS_TEMPLATE_ID;
   const isGildedTemplate = template.id === GILDED_KEEPSAKE_TEMPLATE_ID;
-  const paletteEntries = isDoveTemplate
+  const paletteEntries = isAquaTemplate
+    ? [
+        { label: 'Seafoam Aqua', hex: template.palette.primaryBlush },
+        { label: 'Coral Lotus', hex: template.palette.dustyRose },
+        { label: 'Blush Petal', hex: template.palette.peach },
+        { label: 'Celadon', hex: template.palette.champagneGold },
+        { label: 'Porcelain Dew', hex: template.palette.ivory },
+        { label: 'Lagoon Teal', hex: template.palette.deepRose },
+      ]
+    : isVelvetTemplate
+    ? [
+        { label: 'Rose Velvet', hex: template.palette.primaryBlush },
+        { label: 'Plum Velvet', hex: template.palette.dustyRose },
+        { label: 'Glacier Silk', hex: template.palette.peach },
+        { label: 'Platinum', hex: template.palette.champagneGold },
+        { label: 'Pearl Ivory', hex: template.palette.ivory },
+        { label: 'Riviera Blue', hex: template.palette.deepRose },
+      ]
+    : isDoveTemplate
     ? [
         { label: 'Carrara Ivory', hex: template.palette.primaryBlush },
         { label: 'Olive Laurel', hex: template.palette.dustyRose },
@@ -850,6 +874,28 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = ({
                   onSelectTemplate(item.id);
                   if (window.innerWidth < 1024) onClose();
                 };
+                if (item.id === AQUA_BLOOM_TEMPLATE_ID) {
+                  return (
+                    <AquaBloomPreviewCard
+                      key={item.id}
+                      template={item}
+                      content={previewContent}
+                      selected={item.id === template.id}
+                      onSelect={handleChoose}
+                    />
+                  );
+                }
+                if (item.id === VELVET_SOLITAIRE_TEMPLATE_ID) {
+                  return (
+                    <VelvetSolitairePreviewCard
+                      key={item.id}
+                      template={item}
+                      content={previewContent}
+                      selected={item.id === template.id}
+                      onSelect={handleChoose}
+                    />
+                  );
+                }
                 if (item.id === DOVE_DISPATCH_TEMPLATE_ID) {
                   return (
                     <DoveDispatchPreviewCard
