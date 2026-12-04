@@ -167,6 +167,31 @@ export const VelvetSolitaireReveal: React.FC<VelvetSolitaireRevealProps> = ({
     }, (TARGET_OPENING_SECONDS + 0.55) * 1000);
   }, [beginSeamlessReveal]);
 
+  // Autoplay gallery launches muted; retain Tap to Open if browser policy blocks it.
+  useEffect(() => {
+    if (skipOpening) return;
+    const video = videoRef.current;
+    if (!video) return;
+    let cancelled = false;
+    const startMutedGalleryPlayback = () => {
+      if (cancelled || videoRef.current !== video) return;
+      video.muted = true;
+      void video.play().then(() => {
+        if (cancelled) return;
+        setVideoMuted(true);
+        setAwaitingTapToOpen(false);
+        syncOpeningPlaybackRate(video);
+        armSafetyCap();
+      }).catch(() => {});
+    };
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) startMutedGalleryPlayback();
+    else video.addEventListener('canplay', startMutedGalleryPlayback, { once: true });
+    return () => {
+      cancelled = true;
+      video.removeEventListener('canplay', startMutedGalleryPlayback);
+    };
+  }, [skipOpening, replayKey]);
+
   const handleTapToOpen = useCallback(() => {
     const video = videoRef.current;
     if (!video || !awaitingTapToOpen) return;
