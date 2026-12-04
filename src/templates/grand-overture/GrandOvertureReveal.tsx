@@ -114,6 +114,44 @@ export const GrandOvertureReveal: React.FC<GrandOvertureRevealProps> = ({
       });
   }, [hasStarted, phase, triggerRevealHandoff]);
 
+  // Auto-start muted so a gallery launch plays the opening without another tap.
+  useEffect(() => {
+    if (skipOpening) return;
+
+    const video = videoRef.current;
+    if (!video) return;
+
+    let cancelled = false;
+    const startMutedPlayback = () => {
+      if (cancelled || videoRef.current !== video) return;
+      video.muted = true;
+      void video.play()
+        .then(() => {
+          if (cancelled) return;
+          setHasStarted(true);
+          setIsPlaying(true);
+        })
+        .catch(() => {
+          // Leave the Tap to Open cue available if the browser blocks autoplay.
+          if (!cancelled) {
+            setHasStarted(false);
+            setIsPlaying(false);
+          }
+        });
+    };
+
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) {
+      startMutedPlayback();
+    } else {
+      video.addEventListener('canplay', startMutedPlayback, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      video.removeEventListener('canplay', startMutedPlayback);
+    };
+  }, [skipOpening, replayKey]);
+
   const handleTimeUpdate = () => {
     const video = videoRef.current;
     if (!video || handoffTriggeredRef.current) return;
