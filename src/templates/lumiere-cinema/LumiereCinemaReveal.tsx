@@ -93,6 +93,29 @@ export const LumiereCinemaReveal: React.FC<LumiereCinemaRevealProps> = ({
     }, 340);
   }, []);
 
+  // Autoplay gallery launches muted; retain Tap to Open if browser policy blocks it.
+  useEffect(() => {
+    if (skipOpening) return;
+    const video = videoRef.current;
+    if (!video) return;
+    let cancelled = false;
+    const startMutedGalleryPlayback = () => {
+      if (cancelled || videoRef.current !== video) return;
+      video.muted = true;
+      void video.play().then(() => {
+        if (cancelled) return;
+        setHasStarted(true);
+        setIsPlaying(true);
+      }).catch(() => {});
+    };
+    if (video.readyState >= HTMLMediaElement.HAVE_CURRENT_DATA) startMutedGalleryPlayback();
+    else video.addEventListener('canplay', startMutedGalleryPlayback, { once: true });
+    return () => {
+      cancelled = true;
+      video.removeEventListener('canplay', startMutedGalleryPlayback);
+    };
+  }, [skipOpening, replayKey]);
+
   const handleStartOpening = useCallback(() => {
     if (hasStarted || phase !== 'opening') return;
     setHasStarted(true);
