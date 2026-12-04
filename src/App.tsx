@@ -8,7 +8,7 @@ import type {
   SupportedLanguage,
 } from './types/invitation';
 import {
-  CHATEAU_GATES_TEMPLATE_ID,
+  ARCANA_OF_TWO_TEMPLATE_ID,
   TEMPLATE_REGISTRY,
   getTemplateById,
 } from './templates/registry';
@@ -89,7 +89,7 @@ function loadStoredRsvps(): RsvpSubmission[] {
 
 export default function App() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
-    CHATEAU_GATES_TEMPLATE_ID,
+    ARCANA_OF_TWO_TEMPLATE_ID,
   );
   const [contentByTemplate, setContentByTemplate] =
     useState<ContentByTemplate>(loadStoredContentMap);

@@ -8,6 +8,7 @@ import type {
 } from '../types/invitation';
 import {
   AQUA_BLOOM_TEMPLATE_ID,
+  ARCANA_OF_TWO_TEMPLATE_ID,
   AZURE_HORIZON_TEMPLATE_ID,
   CHATEAU_GATES_TEMPLATE_ID,
   DOVE_DISPATCH_TEMPLATE_ID,
@@ -15,6 +16,7 @@ import {
   GILDED_KEEPSAKE_TEMPLATE_ID,
   HARMONIA_SONATA_TEMPLATE_ID,
   LILAC_LUMIERE_TEMPLATE_ID,
+  LUMIERE_CINEMA_TEMPLATE_ID,
   PETAL_ATELIER_TEMPLATE_ID,
   VELVET_SOLITAIRE_TEMPLATE_ID,
 } from './registry';
@@ -28,6 +30,8 @@ import { AquaBloomReveal } from './aqua-bloom/AquaBloomReveal';
 import { ChateauGatesReveal } from './chateau-gates/ChateauGatesReveal';
 import { HarmoniaSonataReveal } from './harmonia-sonata/HarmoniaSonataReveal';
 import { AzureHorizonReveal } from './azure-horizon/AzureHorizonReveal';
+import { ArcanaOfTwoReveal } from './arcana-of-two/ArcanaOfTwoReveal';
+import { LumiereCinemaReveal } from './lumiere-cinema/LumiereCinemaReveal';
 
 import { PetalAtelierPreviewCard } from './petal-atelier/PetalAtelierPreviewCard';
 import { GildedKeepsakePreviewCard } from './gilded-keepsake/GildedKeepsakePreviewCard';
@@ -39,6 +43,8 @@ import { AquaBloomPreviewCard } from './aqua-bloom/AquaBloomPreviewCard';
 import { ChateauGatesPreviewCard } from './chateau-gates/ChateauGatesPreviewCard';
 import { HarmoniaSonataPreviewCard } from './harmonia-sonata/HarmoniaSonataPreviewCard';
 import { AzureHorizonPreviewCard } from './azure-horizon/AzureHorizonPreviewCard';
+import { ArcanaOfTwoPreviewCard } from './arcana-of-two/ArcanaOfTwoPreviewCard';
+import { LumiereCinemaPreviewCard } from './lumiere-cinema/LumiereCinemaPreviewCard';
 
 interface TemplateRendererProps {
   template: InvitationTemplateDefinition;
@@ -83,6 +89,10 @@ export const TemplateRenderer: React.FC<TemplateRendererProps> = ({
   };
 
   switch (template.id) {
+    case ARCANA_OF_TWO_TEMPLATE_ID:
+      return <ArcanaOfTwoReveal key={template.id} {...sharedProps} />;
+    case LUMIERE_CINEMA_TEMPLATE_ID:
+      return <LumiereCinemaReveal key={template.id} {...sharedProps} />;
     case CHATEAU_GATES_TEMPLATE_ID:
       return <ChateauGatesReveal key={template.id} {...sharedProps} />;
     case HARMONIA_SONATA_TEMPLATE_ID:
@@ -126,6 +136,10 @@ export const TemplatePreviewCard: React.FC<TemplatePreviewCardProps> = ({
 }) => {
   const props = { template, content, selected, onSelect };
   switch (template.id) {
+    case ARCANA_OF_TWO_TEMPLATE_ID:
+      return <ArcanaOfTwoPreviewCard {...props} />;
+    case LUMIERE_CINEMA_TEMPLATE_ID:
+      return <LumiereCinemaPreviewCard {...props} />;
     case CHATEAU_GATES_TEMPLATE_ID:
       return <ChateauGatesPreviewCard {...props} />;
     case HARMONIA_SONATA_TEMPLATE_ID:

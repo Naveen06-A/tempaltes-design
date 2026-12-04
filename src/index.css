@@ -810,6 +810,130 @@
 }
 
 /* ================================================================
+   ARCANA OF TWO (CELESTIAL TAROT) & LUMIERE CINEMA (35MM REEL) 3D
+   ================================================================ */
+@keyframes tarotArcanaReveal {
+  0% {
+    opacity: 0;
+    filter: brightness(1.22);
+    transform: perspective(1300px) translate3d(0, 16px, -36px) rotateY(-10deg) scale(0.94);
+  }
+  68% {
+    opacity: 1;
+    filter: brightness(1.04);
+    transform: perspective(1300px) translate3d(0, -1px, 10px) rotateY(1.5deg) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+    transform: perspective(1300px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes tarotStardustRise {
+  0% {
+    transform: perspective(700px) translate3d(0, 20px, -12px) scale(0.6);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.95;
+  }
+  65% {
+    transform: perspective(700px) translate3d(var(--star-drift-x, 12px), -48px, 24px) scale(1.1);
+    opacity: 0.85;
+  }
+  100% {
+    transform: perspective(700px) translate3d(calc(var(--star-drift-x, 12px) * -0.5), -104px, 0) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes cinemaPremiereReveal {
+  0% {
+    opacity: 0;
+    filter: brightness(1.18) blur(1.5px);
+    transform: perspective(1200px) translate3d(0, 12px, -34px) rotateX(6deg) scale(0.95);
+  }
+  68% {
+    opacity: 1;
+    filter: brightness(1.02) blur(0px);
+    transform: perspective(1200px) translate3d(0, -1px, 8px) rotateX(-1deg) scale(1.006);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1) blur(0px);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes projectorBeamSweep {
+  0%,
+  100% {
+    opacity: 0.32;
+    transform: translateX(-8%) rotate(-6deg);
+  }
+  50% {
+    opacity: 0.62;
+    transform: translateX(8%) rotate(4deg);
+  }
+}
+
+@keyframes filmReelRotate {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+.animate-tarot-reveal-in {
+  animation: tarotArcanaReveal 0.66s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+.animate-tarot-stardust {
+  animation: tarotStardustRise var(--star-duration, 6.8s) ease-in-out infinite;
+  animation-delay: var(--star-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-cinema-screen-in {
+  animation: cinemaPremiereReveal 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+.animate-projector-beam {
+  animation: projectorBeamSweep 7.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.animate-film-reel-spin {
+  animation: filmReelRotate 16s linear infinite;
+  will-change: transform;
+}
+
+.tarot-3d-stage {
+  perspective: 1200px;
+}
+
+.tarot-3d-inner {
+  transform-style: preserve-3d;
+  transition: transform 0.72s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tarot-3d-face {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.tarot-3d-back {
+  transform: rotateY(180deg);
+}
+
+/* ================================================================
    MOBILE LIVE SPLIT-VIEW EDITOR PREVIEW CONTAINMENT
    Ensures any current or future template fits inside the top live
    preview viewport cleanly without fixed overlays leaking onto the sheet
@@ -855,6 +979,11 @@
   .animate-musical-note,
   .animate-azure-horizon-in,
   .animate-sea-breeze,
+  .animate-tarot-reveal-in,
+  .animate-tarot-stardust,
+  .animate-cinema-screen-in,
+  .animate-projector-beam,
+  .animate-film-reel-spin,
   .animate-water-ripple-ring,
   .animate-aqua-bubble,
   .animate-orb-buoyant,

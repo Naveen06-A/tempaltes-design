@@ -1560,7 +1560,315 @@ export const AZURE_HORIZON_TEMPLATE: InvitationTemplateDefinition = {
   defaultContent: AZURE_HORIZON_DEFAULT_CONTENT,
 };
 
+export const ARCANA_OF_TWO_TEMPLATE_ID = 'arcana-of-two-celestial-tarot';
+
+export const ARCANA_OF_TWO_PALETTE = {
+  primaryBlush: '#3A1949',
+  dustyRose: '#6C3D7A',
+  peach: '#F0CE84',
+  champagneGold: '#E0B866',
+  lightGold: '#F5DFAA',
+  ivory: '#FAF0DC',
+  warmCocoa: '#2B142E',
+  deepRose: '#A37425',
+} as const;
+
+export const ARCANA_OF_TWO_ARTWORK_ASSETS = {
+  coupleTarot: '/src/assets/images/arcana_couple_celestial_tarot_1796372802086.jpg',
+  candlelitBanquet: '/src/assets/images/arcana_candlelit_velvet_banquet_1796372804012.jpg',
+} as const;
+
+export const ARCANA_OF_TWO_DEFAULT_CONTENT: InvitationContent = {
+  language: 'en',
+  monogram: 'A & S',
+  introStanzaOne: 'Written in starlight and sealed\nby two hearts drawn across the sky,',
+  introStanzaTwo: 'we invite you beneath the moon\nto witness our timeless union.',
+  partnerOne: 'AMARA',
+  partnerTwo: 'SEBASTIAN',
+  weddingDate: 'Saturday, 23 October 2027',
+  weddingIsoDate: '2027-10-23T18:00:00+02:00',
+  weddingTime: "Six o'clock at twilight",
+  venueName: 'Palazzo delle Stelle',
+  venueLocation: 'Venice, Italy',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Venice,+Italy',
+  additionalMessage: 'A candlelit celestial evening of vows,\nvelvet skies, and gilded celebration.',
+  celebrationDetails: 'CEREMONY · STARLIT BANQUET · MIDNIGHT TOAST',
+  rsvpDeadline: 'Kindly RSVP by 20 September 2027',
+  rsvpEnabled: true,
+  maxGuestsPerRsvp: 4,
+  rsvpConfig: createDefaultRsvpConfig(),
+  musicEnabled: true,
+  musicTitle: 'Arcana Nocturne Celestial Theme',
+  musicUrl: '/assets/petal-atelier-theme.mp3',
+  familiesLineOne: 'Victor & Celeste Moreau',
+  familiesLineTwo: 'Julian & Nadia Valenti',
+  loveStory: [
+    {
+      id: 'arcana-one',
+      chapter: '01',
+      year: '2022',
+      title: 'The Moonlit Observatory',
+      location: 'Prague, Czechia',
+      story:
+        'A meteor shower above the astronomer’s terrace sparked a midnight conversation that lasted until dawn painted the spires in gold.',
+    },
+    {
+      id: 'arcana-two',
+      chapter: '02',
+      year: '2024',
+      title: 'Constellations Over Lisbon',
+      location: 'Lisbon, Portugal',
+      story:
+        'Candlelit fado evenings, handwritten star maps tucked inside coat pockets, and the quiet certainty that fate had dealt us our truest hand.',
+    },
+    {
+      id: 'arcana-three',
+      chapter: '03',
+      year: '2026',
+      title: 'The Lovers Card Drawn',
+      location: 'Venice, Italy',
+      story:
+        'Beneath a crescent moon reflecting over a quiet Venetian courtyard, Sebastian turned over a gilded heirloom card—and Amara said yes.',
+    },
+  ],
+  welcomeEventTitle: 'Candlelit Velvet Observatory Soirée',
+  welcomeEventVenue: 'The Celestial Cloister Pavilion',
+  welcomeEventDate: 'Friday, 22 October 2027 · 7:00 PM',
+  welcomeEventNote: 'Vintage champagne, chamber cello & starlit artisanal bites',
+  timeline: [
+    {
+      id: 'arcana-arrival',
+      time: '5:30 PM',
+      title: 'Candlelit Cloister Arrival',
+      subtitle: 'Golden apéritifs beneath velvet drapes and floating lanterns',
+    },
+    {
+      id: 'arcana-ceremony',
+      time: '6:00 PM',
+      title: 'Twilight Celestial Vows',
+      subtitle: 'Intimate exchange of promises beneath the gilded observatory dome',
+    },
+    {
+      id: 'arcana-cocktail',
+      time: '7:15 PM',
+      title: 'Lunar Courtyard Cocktail Hour',
+      subtitle: 'Signature botanical elixirs & string quartet under rising stars',
+    },
+    {
+      id: 'arcana-dinner',
+      time: '8:30 PM',
+      title: 'Grand Velvet Hall Banquet',
+      subtitle: 'Four-course autumn tasting feast illuminated by taper candles',
+    },
+    {
+      id: 'arcana-dance',
+      time: '11:00 PM',
+      title: 'Midnight Waltz & Starlight Toast',
+      subtitle: 'Tiered wedding cake, espresso martinis & dancing into the night',
+    },
+  ],
+  dressCodeTitle: 'Celestial Black Tie',
+  dressCodeSubtitle:
+    'Rich evening silhouettes in royal plum, midnight velvet, antique gold, champagne ivory, and obsidian noir. Kindly avoid pure white.',
+  stayIntro:
+    'Historic Venetian palazzos sit moments away by private water launch, curated for a seamless and enchanting wedding weekend.',
+  stayConciergeEmail: '',
+  stayBookingCode: '',
+  hotels: [
+    {
+      id: 'aman-venice-arcana',
+      name: 'Palazzo Papadopoli Sanctuary',
+      distance: '4 min by private water launch',
+      note: 'Frescoed canal-side suites with candlelit courtyard gardens and spa',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Grand+Canal,+Venice,+Italy',
+    },
+    {
+      id: 'gritti-palace-arcana',
+      name: 'The Grand Canal Atelier Hotel',
+      distance: '6 min stroll across the bridge',
+      note: 'Timeless Venetian velvet interiors overlooking shimmering evening waters',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=San+Marco,+Venice,+Italy',
+    },
+  ],
+  giftHeadline: 'Your presence beneath the stars is our most luminous gift.',
+  giftNote:
+    'Should you wish to bestow an additional blessing, flip the gilded tarot card below to unveil our honeymoon & home registry.',
+  giftRegistryLabel: 'Celestial Honeymoon & Home Registry',
+  giftRegistryDetails: 'Registry Reference: AMARA-SEBASTIAN-2027 · Arcana Keepsake Fund',
+};
+
+export const ARCANA_OF_TWO_TEMPLATE: InvitationTemplateDefinition = {
+  id: ARCANA_OF_TWO_TEMPLATE_ID,
+  name: 'Arcana of Two',
+  subtitle: 'Celestial Tarot & Velvet',
+  description:
+    'A gilded velvet tarot deck fans open and flips to reveal The Lovers, The Sun, and The Star before unveiling a gold-foiled parchment invitation paired with 3D flipping tarot story cards, constellation timelines, and an interactive oracle gift reveal.',
+  collection: 'Designer Collection',
+  aspectRatio: '9:16',
+  palette: ARCANA_OF_TWO_PALETTE,
+  openingVideoUrl: '/assets/arcana-of-two.mp4',
+  openingPosterUrl: '/assets/arcana-of-two-poster.jpg',
+  finalBloomFrameUrl: '/assets/arcana-of-two-final-frame.jpg',
+  referenceArtworkUrl: '/assets/aistudio/image_7fabe853.png',
+  defaultContent: ARCANA_OF_TWO_DEFAULT_CONTENT,
+};
+
+export const LUMIERE_CINEMA_TEMPLATE_ID = 'lumiere-cinema-premiere-atelier';
+
+export const LUMIERE_CINEMA_PALETTE = {
+  primaryBlush: '#F2B8B8',
+  dustyRose: '#8E7968',
+  peach: '#E5CBA6',
+  champagneGold: '#C4A47C',
+  lightGold: '#EFE6DB',
+  ivory: '#FAF6F1',
+  warmCocoa: '#2B3E47',
+  deepRose: '#4A6873',
+} as const;
+
+export const LUMIERE_CINEMA_ARTWORK_ASSETS = {
+  coupleCinema: '/src/assets/images/lumiere_couple_cinema_terrace_1796372804922.jpg',
+  premiereCourtyard: '/src/assets/images/lumiere_grand_premiere_courtyard_1796372805394.jpg',
+} as const;
+
+export const LUMIERE_CINEMA_DEFAULT_CONTENT: InvitationContent = {
+  language: 'en',
+  monogram: 'C & H',
+  introStanzaOne: 'Captured frame by frame in golden light\nand written as our favourite story,',
+  introStanzaTwo: 'we warmly invite you to the grand\npremiere of our forever.',
+  partnerOne: 'CAMILLE',
+  partnerTwo: 'HENRI',
+  weddingDate: 'Saturday, 11 September 2027',
+  weddingIsoDate: '2027-09-11T17:30:00+02:00',
+  weddingTime: "Five-thirty in the afternoon",
+  venueName: 'Villa Ephrussi Cinema Terrace',
+  venueLocation: 'Saint-Jean-Cap-Ferrat, France',
+  mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Villa+Ephrussi+de+Rothschild,+France',
+  additionalMessage: 'An unforgettable Riviera premiere of vows,\nvintage cinema charm, and starlit celebration.',
+  celebrationDetails: 'PREMIERE VOWS · COURTYARD DINNER · MIDNIGHT REEL',
+  rsvpDeadline: 'Kindly RSVP by 10 August 2027',
+  rsvpEnabled: true,
+  maxGuestsPerRsvp: 4,
+  rsvpConfig: createDefaultRsvpConfig(),
+  musicEnabled: true,
+  musicTitle: 'Lumière Riviera Piano Overture',
+  musicUrl: '/assets/petal-atelier-theme.mp3',
+  familiesLineOne: 'Laurent & Colette Delacroix',
+  familiesLineTwo: 'Olivier & Geneviève Beaumont',
+  loveStory: [
+    {
+      id: 'lumiere-one',
+      chapter: '01',
+      year: '2022',
+      title: 'A Classic Screening on Rue Champollion',
+      location: 'Paris, France',
+      story:
+        'Reaching for the last two balcony seats at a midnight French New Wave revival turned a chance smile into a lifelong dialogue.',
+    },
+    {
+      id: 'lumiere-two',
+      chapter: '02',
+      year: '2024',
+      title: 'Golden-Hour Reels Along the Coast',
+      location: 'Cannes & Antibes, France',
+      story:
+        'Rolls of 35mm film, warm croissants by the harbour, and seaside evenings beneath string lights showed us what home truly looks like.',
+    },
+    {
+      id: 'lumiere-three',
+      chapter: '03',
+      year: '2026',
+      title: 'The Final Scene Begins Forever',
+      location: 'Saint-Jean-Cap-Ferrat, France',
+      story:
+        'Overlooking the rose gardens at sunset beside a vintage film projector showing our favourite memories, Henri asked—and Camille said yes.',
+    },
+  ],
+  welcomeEventTitle: 'Opening Night Courtyard Reception',
+  welcomeEventVenue: 'The Starlit Cinema Villa Courtyard',
+  welcomeEventDate: 'Friday, 10 September 2027 · 6:30 PM',
+  welcomeEventNote: 'Chilled Riviera rosé, vintage film projection & twilight jazz trio',
+  timeline: [
+    {
+      id: 'lumiere-arrival',
+      time: '5:00 PM',
+      title: 'Red-Carpet Garden Arrival',
+      subtitle: 'Welcome champagne & live jazz along the blush-lily terrace',
+    },
+    {
+      id: 'lumiere-ceremony',
+      time: '5:30 PM',
+      title: 'Feature Premiere Vows',
+      subtitle: 'Sunlit ceremony framed by Riviera sea breezes and blush lilies',
+    },
+    {
+      id: 'lumiere-cocktail',
+      time: '6:45 PM',
+      title: 'Golden-Hour Aperitivo & 35mm Portraits',
+      subtitle: 'Artisanal French canapés & candid analog film photography',
+    },
+    {
+      id: 'lumiere-dinner',
+      time: '8:15 PM',
+      title: 'Open-Air Courtyard Cinema Banquet',
+      subtitle: 'Candlelit Provençal tasting dinner beneath bistro string lights',
+    },
+    {
+      id: 'lumiere-dance',
+      time: '10:45 PM',
+      title: 'First Dance & Midnight Afterparty',
+      subtitle: 'Tiered wedding patisserie, signature cocktails & live DJ set',
+    },
+  ],
+  dressCodeTitle: 'Riviera Premiere Formal',
+  dressCodeSubtitle:
+    'Refined cinema elegance in misty slate blue, blush lily rose, vintage bronze, ivory silk, and midnight noir. Kindly avoid pure white.',
+  stayIntro:
+    'Sunlit coastal hotels and boutique villas sit minutes from the Riviera terrace, with evening chauffeur transfers arranged for all guests.',
+  stayConciergeEmail: '',
+  stayBookingCode: '',
+  hotels: [
+    {
+      id: 'grand-hotel-cap-ferrat',
+      name: 'Grand-Hôtel du Cap-Ferrat',
+      distance: '6 min scenic coastal drive',
+      note: 'Iconic Mediterranean palace surrounded by pine groves and sea cliffs',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Grand-Hotel+du+Cap-Ferrat,+France',
+    },
+    {
+      id: 'royal-riviera-lumiere',
+      name: 'Hôtel Royal-Riviera',
+      distance: '5 min along the promenade',
+      note: 'Neo-Hellenic coastal suites with private sandy cove and terraced gardens',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Royal-Riviera,+Saint-Jean-Cap-Ferrat,+France',
+    },
+  ],
+  giftHeadline: 'Your presence at our premiere is the greatest treasure.',
+  giftNote:
+    'If you wish to add a token of love to our next chapter, snap the director’s clapperboard below to reveal our honeymoon production fund.',
+  giftRegistryLabel: 'Honeymoon Production & Home Fund',
+  giftRegistryDetails: 'Registry Reference: CAMILLE-HENRI-2027 · Lumière Keepsake Fund',
+};
+
+export const LUMIERE_CINEMA_TEMPLATE: InvitationTemplateDefinition = {
+  id: LUMIERE_CINEMA_TEMPLATE_ID,
+  name: 'Lumière Cinema',
+  subtitle: 'Vintage Reel & Premiere',
+  description:
+    'A glowing vintage 35mm cinema projector springs to life, unfurling golden filmstrips into a blush-lily ivory cinema screen paired with mechanical split-flap countdowns, interactive 35mm film-reel chapters, and a snapping director’s clapperboard gift reveal.',
+  collection: 'Designer Collection',
+  aspectRatio: '9:16',
+  palette: LUMIERE_CINEMA_PALETTE,
+  openingVideoUrl: '/assets/lumiere-cinema.mp4',
+  openingPosterUrl: '/assets/lumiere-cinema-poster.jpg',
+  finalBloomFrameUrl: '/assets/lumiere-cinema-final-frame.jpg',
+  referenceArtworkUrl: '/assets/aistudio/image_980db31d.png',
+  defaultContent: LUMIERE_CINEMA_DEFAULT_CONTENT,
+};
+
 export const TEMPLATE_REGISTRY: readonly InvitationTemplateDefinition[] = [
+  ARCANA_OF_TWO_TEMPLATE,
+  LUMIERE_CINEMA_TEMPLATE,
   CHATEAU_GATES_TEMPLATE,
   HARMONIA_SONATA_TEMPLATE,
   AZURE_HORIZON_TEMPLATE,
@@ -1576,7 +1884,7 @@ export const TEMPLATE_REGISTRY: readonly InvitationTemplateDefinition[] = [
 export function getTemplateById(id: string): InvitationTemplateDefinition {
   return (
     TEMPLATE_REGISTRY.find((template) => template.id === id) ??
-    CHATEAU_GATES_TEMPLATE
+    ARCANA_OF_TWO_TEMPLATE
   );
 }
 
