@@ -660,6 +660,188 @@
   will-change: transform, opacity;
 }
 
+/* ================================================================
+   CHATEAU GATES · HARMONIA SONATA · AZURE HORIZON 3D ANIMATIONS
+   ================================================================ */
+@keyframes chateauGateRise {
+  0% {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 18px, -32px) rotateX(9deg) scale(0.95);
+  }
+  70% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, -1px, 6px) rotateX(-1deg) scale(1.008);
+  }
+  100% {
+    opacity: 1;
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateX(0deg) scale(1);
+  }
+}
+
+@keyframes fountainMistFloat {
+  0%,
+  100% {
+    transform: perspective(700px) translate3d(0, 0, 0) scale(0.94);
+    opacity: 0.48;
+  }
+  50% {
+    transform: perspective(700px) translate3d(0, -12px, 16px) scale(1.08);
+    opacity: 0.92;
+  }
+}
+
+@keyframes sonataHarpReveal {
+  0% {
+    opacity: 0;
+    filter: brightness(1.15);
+    transform: perspective(1200px) translate3d(0, 20px, -28px) rotateY(-8deg) scale(0.94);
+  }
+  68% {
+    opacity: 1;
+    filter: brightness(1.03);
+    transform: perspective(1200px) translate3d(0, -1px, 8px) rotateY(1.5deg) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    filter: brightness(1);
+    transform: perspective(1200px) translate3d(0, 0, 0) rotateY(0deg) scale(1);
+  }
+}
+
+@keyframes musicalNoteFloat {
+  0% {
+    transform: perspective(700px) translate3d(0, 22px, -12px) rotateZ(-8deg) scale(0.75);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.92;
+  }
+  65% {
+    transform: perspective(700px) translate3d(var(--note-drift-x, 16px), -48px, 24px) rotateZ(10deg) scale(1.08);
+    opacity: 0.85;
+  }
+  100% {
+    transform: perspective(700px) translate3d(calc(var(--note-drift-x, 16px) * 1.4), -106px, 0) rotateZ(-6deg) scale(0.66);
+    opacity: 0;
+  }
+}
+
+@keyframes azureHorizonIn {
+  0% {
+    opacity: 0;
+    filter: blur(2px);
+    transform: perspective(1200px) translate3d(0, 14px, -44px) scale(0.93);
+  }
+  68% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: perspective(1200px) translate3d(0, -1px, 8px) scale(1.01);
+  }
+  100% {
+    opacity: 1;
+    filter: blur(0px);
+    transform: perspective(1200px) translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes seaBreezeSway {
+  0%,
+  100% {
+    transform: perspective(800px) rotateY(-5deg) translate3d(0, 0, 0);
+  }
+  50% {
+    transform: perspective(800px) rotateY(5deg) translate3d(4px, -4px, 12px);
+  }
+}
+
+@keyframes liveEditSpotlightPulse {
+  0% {
+    box-shadow: 0 0 0 0 var(--spotlight-glow, rgba(184, 147, 74, 0.35)), 0 0 0 2px var(--spotlight-ring, #b8934a);
+  }
+  60% {
+    box-shadow: 0 0 0 8px transparent, 0 0 0 2px var(--spotlight-ring, #b8934a);
+  }
+  100% {
+    box-shadow: 0 0 0 0 transparent, 0 0 0 2px var(--spotlight-ring, #b8934a);
+  }
+}
+
+.animate-chateau-gate-in {
+  animation: chateauGateRise 0.62s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.animate-fountain-mist {
+  animation: fountainMistFloat var(--mist-duration, 4.4s) ease-in-out infinite;
+  animation-delay: var(--mist-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-sonata-harp-in {
+  animation: sonataHarpReveal 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+.animate-musical-note {
+  animation: musicalNoteFloat var(--note-duration, 7.2s) ease-in-out infinite;
+  animation-delay: var(--note-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-azure-horizon-in {
+  animation: azureHorizonIn 0.64s cubic-bezier(0.22, 1, 0.36, 1) 0s both;
+  transform-origin: center center;
+  will-change: transform, opacity, filter;
+}
+
+.animate-sea-breeze {
+  animation: seaBreezeSway var(--breeze-duration, 6.2s) ease-in-out infinite;
+  animation-delay: var(--breeze-delay, 0s);
+  will-change: transform;
+}
+
+.live-edit-spotlight {
+  border-radius: 28px;
+  outline: 2px solid var(--spotlight-ring, #b8934a);
+  outline-offset: 3px;
+  animation: liveEditSpotlightPulse 1.5s cubic-bezier(0.16, 1, 0.3, 1) 1 both;
+}
+
+/* ================================================================
+   MOBILE LIVE SPLIT-VIEW EDITOR PREVIEW CONTAINMENT
+   Ensures any current or future template fits inside the top live
+   preview viewport cleanly without fixed overlays leaking onto the sheet
+   ================================================================ */
+.live-edit-preview-mode {
+  contain: layout style;
+}
+
+.live-edit-preview-mode .h-\[100dvh\] {
+  height: 100% !important;
+  min-height: 100% !important;
+}
+
+.live-edit-preview-mode .fixed {
+  position: absolute !important;
+}
+
+.live-edit-preview-mode [aria-label*="Scroll down"],
+.live-edit-preview-mode [aria-label*="Scroll back"] {
+  display: none !important;
+}
+
+/* Clean hidden scrollbar for horizontal editor section tabs on mobile */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-origami-bloom-in,
   .animate-gilded-folio-in,
@@ -667,6 +849,12 @@
   .animate-dove-rise-in,
   .animate-solitaire-prism-in,
   .animate-aqua-ripple-in,
+  .animate-chateau-gate-in,
+  .animate-fountain-mist,
+  .animate-sonata-harp-in,
+  .animate-musical-note,
+  .animate-azure-horizon-in,
+  .animate-sea-breeze,
   .animate-water-ripple-ring,
   .animate-aqua-bubble,
   .animate-orb-buoyant,
@@ -686,6 +874,7 @@
   .animate-eq-bar,
   .animate-iris-orbit,
   .animate-iris-orbit-reverse,
+  .live-edit-spotlight,
   .animate-bloom-burst::before,
   .animate-bloom-burst::after {
     animation: none !important;
