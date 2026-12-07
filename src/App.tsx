@@ -13,8 +13,8 @@ import type {
   SupportedLanguage,
 } from './types/invitation';
 import {
-  SUGAR_ATELIER_TEMPLATE_ID,
   TEMPLATE_REGISTRY,
+  VOYAGE_OF_US_TEMPLATE_ID,
   getTemplateById,
 } from './templates/registry';
 import {
@@ -117,7 +117,7 @@ interface FocusRequest {
 
 export default function App() {
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
-    SUGAR_ATELIER_TEMPLATE_ID,
+    VOYAGE_OF_US_TEMPLATE_ID,
   );
   const [contentByTemplate, setContentByTemplate] =
     useState<ContentByTemplate>(loadStoredContentMap);

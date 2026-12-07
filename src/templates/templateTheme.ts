@@ -1,5 +1,6 @@
 import type {
   EditSectionId,
+  InvitationCategory,
   InvitationTemplateDefinition,
   RsvpFormConfig,
 } from '../types/invitation';
@@ -129,6 +130,68 @@ export function normalizeRsvpConfig(
 }
 
 const CURATED_THEMES: Record<string, TemplateUiTheme> = {
+  'voyage-of-us-paper-boat': {
+    isDark: false,
+    appCanvasBg: '#DCEEEA',
+    sheetBg: '#FFFBF4',
+    sheetHeaderBg: '#F4EDE1',
+    cardBg: '#FFFFFF',
+    subtleSurfaceBg: '#EEF5F3',
+    inputBg: '#FFFDF9',
+    borderColor: '#D6CEBC',
+    strongBorderColor: '#1E737D',
+    inkPrimary: '#1D3A42',
+    inkSecondary: '#465F65',
+    inkMuted: '#6D8186',
+    accent: '#C94B3E',
+    accentStrong: '#A9382D',
+    accentContrastText: '#FFFBF4',
+    accentSoftBg: '#FBECE9',
+    triggerBg: 'rgba(255, 251, 244, 0.92)',
+    triggerBorder: '#D4A15A',
+    triggerIcon: '#1E737D',
+    spotlightRing: '#C94B3E',
+    spotlightGlow: 'rgba(201, 75, 62, 0.3)',
+    swatchLabels: [
+      'Turquoise Sea',
+      'Coral Sunset',
+      'Scroll Cream',
+      'Lantern Gold',
+      'Warm Sand',
+      'Harbor Ink',
+    ],
+  },
+  'stained-heart-cathedral-prism': {
+    isDark: true,
+    appCanvasBg: '#19080C',
+    sheetBg: '#230C11',
+    sheetHeaderBg: '#1A080C',
+    cardBg: '#2F1118',
+    subtleSurfaceBg: '#250D12',
+    inputBg: '#150609',
+    borderColor: 'rgba(219, 178, 92, 0.34)',
+    strongBorderColor: '#DBB25C',
+    inkPrimary: '#FBF3E4',
+    inkSecondary: '#E7D5B8',
+    inkMuted: '#BE9F8A',
+    accent: '#DBB25C',
+    accentStrong: '#F2CE7D',
+    accentContrastText: '#1D080C',
+    accentSoftBg: 'rgba(219, 178, 92, 0.16)',
+    triggerBg: 'rgba(30, 10, 14, 0.92)',
+    triggerBorder: 'rgba(219, 178, 92, 0.88)',
+    triggerIcon: '#F2CE7D',
+    spotlightRing: '#DBB25C',
+    spotlightGlow: 'rgba(219, 178, 92, 0.34)',
+    swatchLabels: [
+      'Ruby Glass',
+      'Sapphire Ray',
+      'Parchment',
+      'Cathedral Gold',
+      'Amber Flame',
+      'Velvet Noir',
+    ],
+  },
   'sugar-atelier-cake-factory': {
     isDark: false,
     appCanvasBg: '#F7DDE4',
@@ -847,20 +910,32 @@ export const BIRTHDAY_EDIT_SECTION_LABELS: Record<EditSectionId, string> = {
   rsvp: 'Party RSVP & Menu',
 };
 
+export const ANNIVERSARY_EDIT_SECTION_LABELS: Record<EditSectionId, string> = {
+  cover: 'Anniversary Cover',
+  countdown: 'Milestone Countdown',
+  story: 'Our Years Together',
+  welcome: 'Evening Toast',
+  timeline: 'Anniversary Schedule',
+  attire: 'Evening Dress Code',
+  stay: 'Venue & Stay',
+  gift: 'Anniversary Keepsake',
+  rsvp: 'Anniversary RSVP & Menu',
+};
+
 export function getEditSectionLabel(
   section: EditSectionId,
-  category?: 'wedding' | 'birthday',
+  category?: InvitationCategory,
 ): string {
-  return category === 'birthday'
-    ? BIRTHDAY_EDIT_SECTION_LABELS[section]
-    : EDIT_SECTION_LABELS[section];
+  if (category === 'birthday') return BIRTHDAY_EDIT_SECTION_LABELS[section];
+  if (category === 'anniversary') return ANNIVERSARY_EDIT_SECTION_LABELS[section];
+  return EDIT_SECTION_LABELS[section];
 }
 
 export interface FocusSectionOptions {
   fieldLabel?: string;
   matchText?: string;
   isEditPulse?: boolean;
-  category?: 'wedding' | 'birthday';
+  category?: InvitationCategory;
 }
 
 const SECTION_FALLBACK_SELECTORS: Record<EditSectionId, string[]> = {

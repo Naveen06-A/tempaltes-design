@@ -25,8 +25,10 @@ import {
   RETRO_MIXTAPE_TEMPLATE_ID,
   RIAD_ZELLIGE_TEMPLATE_ID,
   SAHARA_SOLSTICE_TEMPLATE_ID,
+  STAINED_HEART_TEMPLATE_ID,
   SUGAR_ATELIER_TEMPLATE_ID,
   VELVET_SOLITAIRE_TEMPLATE_ID,
+  VOYAGE_OF_US_TEMPLATE_ID,
 } from './registry';
 import { PetalAtelierOrigamiBloom } from './wedding/petal-atelier/PetalAtelierOrigamiBloom';
 import { GildedKeepsakeFolio } from './wedding/gilded-keepsake/GildedKeepsakeFolio';
@@ -48,6 +50,8 @@ import { SugarAtelierReveal } from './birthday/sugar-atelier/SugarAtelierReveal'
 import { RetroMixtapeReveal } from './birthday/retro-mixtape/RetroMixtapeReveal';
 import { CosmicOrbitReveal } from './birthday/cosmic-orbit/CosmicOrbitReveal';
 import { JungleSafariReveal } from './birthday/jungle-safari/JungleSafariReveal';
+import { VoyageOfUsReveal } from './anniversary/voyage-of-us/VoyageOfUsReveal';
+import { StainedHeartReveal } from './anniversary/stained-heart/StainedHeartReveal';
 
 import { PetalAtelierPreviewCard } from './wedding/petal-atelier/PetalAtelierPreviewCard';
 import { GildedKeepsakePreviewCard } from './wedding/gilded-keepsake/GildedKeepsakePreviewCard';
@@ -69,6 +73,8 @@ import { SugarAtelierPreviewCard } from './birthday/sugar-atelier/SugarAtelierPr
 import { RetroMixtapePreviewCard } from './birthday/retro-mixtape/RetroMixtapePreviewCard';
 import { CosmicOrbitPreviewCard } from './birthday/cosmic-orbit/CosmicOrbitPreviewCard';
 import { JungleSafariPreviewCard } from './birthday/jungle-safari/JungleSafariPreviewCard';
+import { VoyageOfUsPreviewCard } from './anniversary/voyage-of-us/VoyageOfUsPreviewCard';
+import { StainedHeartPreviewCard } from './anniversary/stained-heart/StainedHeartPreviewCard';
 
 interface TemplateRendererProps {
   template: InvitationTemplateDefinition;
@@ -113,6 +119,10 @@ export const TemplateRenderer: React.FC<TemplateRendererProps> = React.memo(({
   };
 
   switch (template.id) {
+    case VOYAGE_OF_US_TEMPLATE_ID:
+      return <VoyageOfUsReveal key={template.id} {...sharedProps} />;
+    case STAINED_HEART_TEMPLATE_ID:
+      return <StainedHeartReveal key={template.id} {...sharedProps} />;
     case SUGAR_ATELIER_TEMPLATE_ID:
       return <SugarAtelierReveal key={template.id} {...sharedProps} />;
     case RETRO_MIXTAPE_TEMPLATE_ID:
@@ -176,6 +186,10 @@ export const TemplatePreviewCard: React.FC<TemplatePreviewCardProps> = React.mem
 }) => {
   const props = { template, content, selected, onSelect };
   switch (template.id) {
+    case VOYAGE_OF_US_TEMPLATE_ID:
+      return <VoyageOfUsPreviewCard {...props} />;
+    case STAINED_HEART_TEMPLATE_ID:
+      return <StainedHeartPreviewCard {...props} />;
     case SUGAR_ATELIER_TEMPLATE_ID:
       return <SugarAtelierPreviewCard {...props} />;
     case RETRO_MIXTAPE_TEMPLATE_ID:
