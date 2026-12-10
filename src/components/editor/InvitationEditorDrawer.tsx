@@ -1,18 +1,23 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { motion } from 'motion/react';
 import {
+  AlertCircle,
   BookOpen,
   Cake,
   Calendar,
   Columns2,
+  Download,
   ExternalLink,
   Eye,
   Gem,
   Gift,
   Heart,
+  Image as ImageIcon,
   LayoutGrid,
+  Loader2,
   Maximize2,
   Minus,
+  Music,
   Palette,
   Play,
   Plus,
@@ -45,6 +50,7 @@ import {
   getTemplateUiTheme,
   normalizeRsvpConfig,
 } from '../../templates/templateTheme';
+import { MediaEditorTab } from './MediaEditorTab';
 
 export type MobileSheetSize = 'compact' | 'split' | 'tall';
 
@@ -56,6 +62,7 @@ export interface EditChangeMeta {
 
 type EditorTab =
   | 'cover'
+  | 'media'
   | 'story'
   | 'events'
   | 'style'
@@ -67,12 +74,16 @@ interface InvitationEditorDrawerProps {
   open: boolean;
   template: InvitationTemplateDefinition;
   content: InvitationContent;
+  resolvedMediaMap?: Record<string, string>;
   rsvps: RsvpSubmission[];
   activeSection: EditSectionId;
   mobileSheetSize: MobileSheetSize;
   lastEditedLabel?: string | null;
   canUndo?: boolean;
+  isExportingPng?: boolean;
+  exportError?: string | null;
   onUndo?: () => void;
+  onDownloadPng?: (mode?: 'full' | 'cover') => void;
   onFocusSection: (
     section: EditSectionId,
     fieldLabel?: string,
@@ -85,6 +96,13 @@ interface InvitationEditorDrawerProps {
   onResetDefaults: () => void;
   onDeleteRsvp: (id: string) => void;
   onClose: () => void;
+}
+
+function isoToLocalDateTimeInput(iso: string): string {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return '';
+  const pad = (n: number) => String(n).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 const FIELD_EDIT_META: Partial<
@@ -163,6 +181,16 @@ const FIELD_EDIT_META: Partial<
     label: 'Travel Note',
     birthdayLabel: 'Directions Note',
   },
+  stayConciergeEmail: {
+    section: 'stay',
+    label: 'Concierge Email',
+    birthdayLabel: 'Host Contact Email',
+  },
+  stayBookingCode: {
+    section: 'stay',
+    label: 'Booking Code',
+    birthdayLabel: 'Parking / Access Code',
+  },
   hotels: {
     section: 'stay',
     label: 'Stay & Hotel',
@@ -177,10 +205,14 @@ const FIELD_EDIT_META: Partial<
   maxGuestsPerRsvp: { section: 'rsvp', label: 'Max Guests' },
   musicEnabled: { section: 'rsvp', label: 'Music Control' },
   musicTitle: { section: 'rsvp', label: 'Music Title' },
+  customCoverImage: { section: 'cover', label: 'Cover Image' },
+  customImages: { section: 'story', label: 'Template Photo' },
+  customAudioMeta: { section: 'cover', label: 'Custom Audio' },
 };
 
 const TAB_DEFAULT_SECTION: Record<EditorTab, EditSectionId> = {
   cover: 'cover',
+  media: 'cover',
   story: 'story',
   events: 'timeline',
   style: 'attire',
@@ -205,12 +237,16 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
   open,
   template,
   content,
+  resolvedMediaMap = {},
   rsvps,
   activeSection,
   mobileSheetSize,
   lastEditedLabel = null,
   canUndo = false,
+  isExportingPng = false,
+  exportError = null,
   onUndo,
+  onDownloadPng,
   onFocusSection,
   onChangeMobileSheetSize,
   onChangeContent,
@@ -461,6 +497,7 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
     icon: React.ComponentType<{ className?: string }>;
   }> = [
     { id: 'cover', label: 'Cover', icon: Sparkles },
+    { id: 'media', label: 'Photos & Audio', icon: ImageIcon },
     { id: 'story', label: 'Story', icon: BookOpen },
     { id: 'events', label: 'Events', icon: Calendar },
     { id: 'style', label: 'Style', icon: Palette },
@@ -595,6 +632,29 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
               })}
             </div>
 
+            {onDownloadPng && (
+              <button
+                type="button"
+                onClick={() => onDownloadPng('full')}
+                disabled={isExportingPng}
+                aria-label="Download whole template as PNG"
+                title="Download full template PNG"
+                style={{
+                  backgroundColor: theme.accent,
+                  borderColor: theme.strongBorderColor,
+                  color: theme.accentContrastText,
+                }}
+                className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold whitespace-nowrap transition-opacity hover:opacity-90 disabled:opacity-55"
+              >
+                {isExportingPng ? (
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                ) : (
+                  <Download className="h-3.5 w-3.5" />
+                )}
+                <span>{isExportingPng ? 'Exporting' : 'PNG'}</span>
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => {
@@ -683,6 +743,16 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
         </div>
       </div>
 
+      {exportError && (
+        <div
+          role="alert"
+          className="flex items-center gap-2 border-b border-red-400/40 bg-red-500/10 px-4 py-2 text-xs text-red-600 dark:text-red-300"
+        >
+          <AlertCircle className="h-4 w-4 shrink-0" />
+          <span className="min-w-0 flex-1">{exportError}</span>
+        </div>
+      )}
+
       {/* Scrollable Editor Body (vertical scroll only, lively tab transition) */}
       <div
         ref={bodyScrollRef}
@@ -697,6 +767,27 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
         {/* ======================== COVER ======================== */}
         {activeTab === 'cover' && (
           <div className="space-y-4" onFocusCapture={() => onFocusSection('cover')}>
+            {/* Quick Mobile Shortcuts for Photos (50 MB) & Audio (20 MB) */}
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                onClick={() => handleSelectTab('media')}
+                style={cardStyle}
+                className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-opacity active:opacity-75"
+              >
+                <ImageIcon className="h-4 w-4 shrink-0" style={{ color: theme.accent }} />
+                <span className="truncate">Edit Photos (50 MB)</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectTab('media')}
+                style={cardStyle}
+                className="flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold transition-opacity active:opacity-75"
+              >
+                <Music className="h-4 w-4 shrink-0" style={{ color: theme.accent }} />
+                <span className="truncate">Custom Audio (20 MB)</span>
+              </button>
+            </div>
             <div className="grid grid-cols-3 gap-2.5">
               <div>
                 <label
@@ -943,9 +1034,76 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                 value={content.celebrationDetails}
                 onChange={(e) => updateField('celebrationDetails', e.target.value)}
                 style={inputStyle}
-                className="mt-1 min-h-[42px] w-full rounded-xl border px-3 text-sm focus:outline-none"
+                className="mt-1 min-h-[44px] w-full rounded-xl border px-3 text-base focus:outline-none sm:text-sm"
               />
             </div>
+          </div>
+        )}
+
+        {/* ======================== PHOTOS & AUDIO (50 MB / 20 MB) ======================== */}
+        {activeTab === 'media' && (
+          <div className="space-y-5">
+            <MediaEditorTab
+              template={template}
+              content={content}
+              theme={theme}
+              resolvedMediaMap={resolvedMediaMap}
+              onChangeContent={onChangeContent}
+              onFocusSection={onFocusSection}
+              renderToggle={renderToggle}
+            />
+
+            {onDownloadPng && (
+              <section
+                style={cardStyle}
+                className="space-y-3 rounded-2xl border p-4"
+              >
+                <div>
+                  <h3
+                    className="text-xs font-semibold tracking-[0.08em] uppercase"
+                    style={{ color: theme.accent }}
+                  >
+                    Export Template as PNG
+                  </h3>
+                  <p className="mt-1 text-xs leading-relaxed" style={{ color: theme.inkMuted }}>
+                    Download your customized invitation—including uploaded photos and edits—as a crisp PNG image.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    onClick={() => onDownloadPng('full')}
+                    disabled={isExportingPng}
+                    style={{
+                      backgroundColor: theme.accent,
+                      color: theme.accentContrastText,
+                    }}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl px-3.5 text-xs font-semibold whitespace-nowrap transition-opacity active:opacity-85 disabled:opacity-55"
+                  >
+                    {isExportingPng ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Download className="h-4 w-4" />
+                    )}
+                    <span>{isExportingPng ? 'Rendering PNG...' : 'Full Template PNG'}</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onDownloadPng('cover')}
+                    disabled={isExportingPng}
+                    style={{
+                      backgroundColor: theme.inputBg,
+                      borderColor: theme.borderColor,
+                      color: theme.inkPrimary,
+                    }}
+                    className="inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3.5 text-xs font-semibold whitespace-nowrap transition-opacity active:opacity-80 disabled:opacity-55"
+                  >
+                    <Download className="h-4 w-4" style={{ color: theme.accent }} />
+                    <span>Cover Card PNG</span>
+                  </button>
+                </div>
+              </section>
+            )}
           </div>
         )}
 
@@ -1009,11 +1167,34 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
               </div>
               <div>
                 <label
+                  htmlFor="edit-countdown-picker"
+                  className="block text-xs font-medium"
+                  style={{ color: theme.inkSecondary }}
+                >
+                  Countdown Date &amp; Time Picker
+                </label>
+                <input
+                  id="edit-countdown-picker"
+                  type="datetime-local"
+                  value={isoToLocalDateTimeInput(content.weddingIsoDate)}
+                  onChange={(e) => {
+                    if (!e.target.value) return;
+                    const parsed = new Date(e.target.value);
+                    if (!Number.isNaN(parsed.getTime())) {
+                      updateField('weddingIsoDate', parsed.toISOString());
+                    }
+                  }}
+                  style={inputStyle}
+                  className="mt-1 min-h-[44px] w-full rounded-xl border px-3 text-base tabular-nums focus:outline-none sm:text-sm"
+                />
+              </div>
+              <div>
+                <label
                   htmlFor="edit-countdown-iso"
                   className="block text-xs font-medium"
                   style={{ color: theme.inkSecondary }}
                 >
-                  Countdown Date &amp; Time (ISO)
+                  Exact ISO Timestamp
                 </label>
                 <input
                   id="edit-countdown-iso"
@@ -1030,7 +1211,7 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
               onFocusCapture={() => onFocusSection('story')}
               className="space-y-3"
             >
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <h3
                   className="text-xs font-semibold tracking-[0.08em] uppercase"
                   style={{ color: theme.accent }}
@@ -1043,11 +1224,30 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                 </h3>
                 <button
                   type="button"
-                  onClick={() => onFocusSection('story')}
-                  style={{ color: theme.inkMuted }}
-                  className="cursor-pointer text-[11px] underline underline-offset-2"
+                  onClick={() => {
+                    const nextNum = String(content.loveStory.length + 1).padStart(2, '0');
+                    const next = [
+                      ...content.loveStory,
+                      {
+                        id: `story-${Date.now().toString(36)}`,
+                        chapter: nextNum,
+                        year: String(new Date().getFullYear()),
+                        title: isBirthday ? 'New Party Highlight' : 'A New Chapter',
+                        location: content.venueLocation || 'Together',
+                        story: 'Add your favorite memory or special detail here.',
+                      },
+                    ];
+                    updateField('loveStory', next, undefined, 'Story Chapter Added');
+                    onFocusSection('story');
+                  }}
+                  style={{
+                    backgroundColor: theme.accentSoftBg,
+                    color: theme.accent,
+                  }}
+                  className="inline-flex min-h-[34px] shrink-0 cursor-pointer items-center gap-1 rounded-lg px-2.5 text-xs font-medium"
                 >
-                  Jump to section
+                  <Plus className="h-3.5 w-3.5" />
+                  <span>Add Chapter</span>
                 </button>
               </div>
 
@@ -1057,13 +1257,28 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   style={cardStyle}
                   className="space-y-2.5 rounded-xl border p-3"
                 >
-                  <div className="flex items-center justify-between">
-                    <span
-                      className="text-[11px] font-semibold uppercase"
-                      style={{ color: theme.accent }}
-                    >
-                      Chapter 0{idx + 1}
-                    </span>
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="text"
+                      value={milestone.chapter}
+                      onChange={(e) => {
+                        const next = content.loveStory.map((m) =>
+                          m.id === milestone.id
+                            ? { ...m, chapter: e.target.value }
+                            : m,
+                        );
+                        updateField(
+                          'loveStory',
+                          next,
+                          e.target.value,
+                          `Chapter ${idx + 1} Label`,
+                        );
+                      }}
+                      aria-label={`Chapter ${idx + 1} label`}
+                      placeholder={`0${idx + 1}`}
+                      style={inputStyle}
+                      className="h-9 w-20 rounded-lg border px-2 text-center text-xs font-semibold uppercase focus:outline-none"
+                    />
                     <input
                       type="text"
                       value={milestone.year}
@@ -1079,9 +1294,28 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                         );
                       }}
                       aria-label={`Chapter ${idx + 1} year`}
+                      placeholder="Year"
                       style={inputStyle}
-                      className="h-8 w-20 rounded-lg border px-2 text-center text-xs tabular-nums focus:outline-none"
+                      className="h-9 min-w-0 flex-1 rounded-lg border px-2.5 text-xs tabular-nums focus:outline-none"
                     />
+                    {content.loveStory.length > 1 && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateField(
+                            'loveStory',
+                            content.loveStory.filter((m) => m.id !== milestone.id),
+                            undefined,
+                            'Story Chapter Removed',
+                          )
+                        }
+                        aria-label={`Remove ${milestone.title}`}
+                        style={{ color: theme.inkMuted }}
+                        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg hover:opacity-75"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    )}
                   </div>
                   <input
                     type="text"
@@ -1479,8 +1713,51 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   value={content.stayIntro}
                   onChange={(e) => updateField('stayIntro', e.target.value)}
                   style={inputStyle}
-                  className="mt-1 w-full resize-none rounded-xl border px-3 py-2 text-sm focus:outline-none"
+                  className="mt-1 w-full resize-none rounded-xl border px-3 py-2 text-base focus:outline-none sm:text-sm"
                 />
+              </div>
+
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="edit-stay-email"
+                    className="block text-xs font-medium"
+                    style={{ color: theme.inkSecondary }}
+                  >
+                    {isBirthday ? 'Host Contact Email' : 'Concierge Email'}
+                  </label>
+                  <input
+                    id="edit-stay-email"
+                    type="email"
+                    value={content.stayConciergeEmail}
+                    onChange={(e) =>
+                      updateField('stayConciergeEmail', e.target.value)
+                    }
+                    placeholder="concierge@example.com"
+                    style={inputStyle}
+                    className="mt-1 min-h-[42px] w-full rounded-xl border px-3 text-sm focus:outline-none"
+                  />
+                </div>
+                <div>
+                  <label
+                    htmlFor="edit-stay-code"
+                    className="block text-xs font-medium"
+                    style={{ color: theme.inkSecondary }}
+                  >
+                    {isBirthday ? 'Parking / Access Code' : 'Hotel Booking Code'}
+                  </label>
+                  <input
+                    id="edit-stay-code"
+                    type="text"
+                    value={content.stayBookingCode}
+                    onChange={(e) =>
+                      updateField('stayBookingCode', e.target.value)
+                    }
+                    placeholder="Optional group code"
+                    style={inputStyle}
+                    className="mt-1 min-h-[42px] w-full rounded-xl border px-3 text-sm focus:outline-none"
+                  />
+                </div>
               </div>
 
               {content.hotels.map((hotel) => (
@@ -1503,9 +1780,9 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                           isBirthday ? 'Nearby Spot' : 'Hotel Name',
                         )
                       }
-                      placeholder="Hotel name"
+                      placeholder="Hotel or spot name"
                       style={inputStyle}
-                      className="min-h-[36px] min-w-0 flex-1 rounded-lg border px-2.5 text-xs font-medium focus:outline-none"
+                      className="min-h-[38px] min-w-0 flex-1 rounded-lg border px-2.5 text-xs font-medium focus:outline-none"
                     />
                     {content.hotels.length > 1 && (
                       <button
@@ -1520,7 +1797,7 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                         }
                         aria-label={`Remove ${hotel.name}`}
                         style={{ color: theme.inkMuted }}
-                        className="flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-lg"
+                        className="flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-lg"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -1541,7 +1818,7 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                     }
                     placeholder="Distance from venue"
                     style={inputStyle}
-                    className="min-h-[34px] w-full rounded-lg border px-2.5 text-xs focus:outline-none"
+                    className="min-h-[36px] w-full rounded-lg border px-2.5 text-xs focus:outline-none"
                   />
                   <input
                     type="text"
@@ -1558,7 +1835,24 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                     }
                     placeholder="Short stay note"
                     style={inputStyle}
-                    className="min-h-[34px] w-full rounded-lg border px-2.5 text-xs focus:outline-none"
+                    className="min-h-[36px] w-full rounded-lg border px-2.5 text-xs focus:outline-none"
+                  />
+                  <input
+                    type="url"
+                    value={hotel.mapsUrl}
+                    onChange={(e) =>
+                      updateField(
+                        'hotels',
+                        content.hotels.map((h) =>
+                          h.id === hotel.id ? { ...h, mapsUrl: e.target.value } : h,
+                        ),
+                        undefined,
+                        'Stay Map Link',
+                      )
+                    }
+                    placeholder="Google Maps link (optional)"
+                    style={inputStyle}
+                    className="min-h-[36px] w-full rounded-lg border px-2.5 text-xs focus:outline-none"
                   />
                 </div>
               ))}
@@ -2239,22 +2533,36 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                 className="flex items-center justify-between gap-2 border-t pt-3"
               >
                 <span className="text-xs font-medium" style={{ color: theme.inkPrimary }}>
-                  Ambient Wedding Music Control
+                  Background Music Control
                 </span>
                 {renderToggle(
                   content.musicEnabled,
                   () => updateField('musicEnabled', !content.musicEnabled),
-                  'Toggle ambient music control',
+                  'Toggle background music control',
                 )}
               </div>
               {content.musicEnabled && (
-                <input
-                  type="text"
-                  value={content.musicTitle}
-                  onChange={(e) => updateField('musicTitle', e.target.value)}
-                  style={inputStyle}
-                  className="min-h-[36px] w-full rounded-lg border px-2.5 text-xs focus:outline-none"
-                />
+                <div className="space-y-2">
+                  <input
+                    type="text"
+                    value={content.musicTitle}
+                    onChange={(e) => updateField('musicTitle', e.target.value)}
+                    style={inputStyle}
+                    className="min-h-[38px] w-full rounded-lg border px-2.5 text-xs focus:outline-none"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => handleSelectTab('media')}
+                    style={{
+                      backgroundColor: theme.accentSoftBg,
+                      color: theme.accent,
+                    }}
+                    className="inline-flex min-h-[38px] w-full cursor-pointer items-center justify-center gap-1.5 rounded-lg px-3 text-xs font-semibold transition-opacity active:opacity-80"
+                  >
+                    <Music className="h-3.5 w-3.5" />
+                    <span>Upload Custom Audio Track (Max 20 MB)</span>
+                  </button>
+                </div>
               )}
             </section>
 
@@ -2545,9 +2853,9 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
           backgroundColor: theme.sheetHeaderBg,
           borderColor: theme.borderColor,
         }}
-        className="flex items-center justify-between gap-2 border-t px-4 py-3 pb-safe lg:px-5"
+        className="flex items-center justify-between gap-2 border-t px-3.5 py-2.5 pb-safe lg:px-5"
       >
-        <div className="flex items-center gap-1.5">
+        <div className="flex items-center gap-1">
           {canUndo && onUndo && (
             <button
               type="button"
@@ -2557,7 +2865,7 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                 borderColor: theme.borderColor,
                 color: theme.inkPrimary,
               }}
-              className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 py-2 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-80"
+              className="inline-flex min-h-[42px] cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-80"
             >
               <Undo2 className="h-3.5 w-3.5" style={{ color: theme.accent }} />
               <span>Undo</span>
@@ -2567,25 +2875,48 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
             type="button"
             onClick={onResetDefaults}
             style={{ color: theme.inkSecondary }}
-            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg px-2 py-2 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-75"
+            className="inline-flex min-h-[42px] cursor-pointer items-center gap-1 rounded-xl px-2 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-75"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             <span>Reset</span>
           </button>
         </div>
 
-        <button
-          type="button"
-          onClick={onClose}
-          style={{
-            backgroundColor: theme.accent,
-            borderColor: theme.strongBorderColor,
-            color: theme.accentContrastText,
-          }}
-          className="inline-flex min-h-[40px] cursor-pointer items-center justify-center rounded-full border px-5 py-2 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-90"
-        >
-          Done Editing
-        </button>
+        <div className="flex items-center gap-1.5">
+          {onDownloadPng && (
+            <button
+              type="button"
+              onClick={() => onDownloadPng('full')}
+              disabled={isExportingPng}
+              style={{
+                backgroundColor: theme.cardBg,
+                borderColor: theme.strongBorderColor,
+                color: theme.inkPrimary,
+              }}
+              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-opacity hover:opacity-85 disabled:opacity-55"
+            >
+              {isExportingPng ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: theme.accent }} />
+              ) : (
+                <Download className="h-3.5 w-3.5" style={{ color: theme.accent }} />
+              )}
+              <span>{isExportingPng ? 'Saving...' : 'Download PNG'}</span>
+            </button>
+          )}
+
+          <button
+            type="button"
+            onClick={onClose}
+            style={{
+              backgroundColor: theme.accent,
+              borderColor: theme.strongBorderColor,
+              color: theme.accentContrastText,
+            }}
+            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-xl border px-4 text-xs font-semibold whitespace-nowrap transition-opacity hover:opacity-90"
+          >
+            Done
+          </button>
+        </div>
       </div>
     </aside>
   );
