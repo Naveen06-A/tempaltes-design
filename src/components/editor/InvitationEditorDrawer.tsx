@@ -5,12 +5,14 @@ import {
   BookOpen,
   Cake,
   Calendar,
+  Check,
   Columns2,
   Download,
   ExternalLink,
   Eye,
   Gem,
   Gift,
+  Globe,
   Heart,
   Image as ImageIcon,
   LayoutGrid,
@@ -22,6 +24,7 @@ import {
   Play,
   Plus,
   RotateCcw,
+  Save,
   Sparkles,
   Trash2,
   Undo2,
@@ -82,7 +85,11 @@ interface InvitationEditorDrawerProps {
   canUndo?: boolean;
   isExportingPng?: boolean;
   exportError?: string | null;
+  draftJustSaved?: boolean;
+  isPublished?: boolean;
   onUndo?: () => void;
+  onSaveDraft?: () => void;
+  onPublish?: () => void;
   onDownloadPng?: (mode?: 'full' | 'cover') => void;
   onFocusSection: (
     section: EditSectionId,
@@ -245,7 +252,11 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
   canUndo = false,
   isExportingPng = false,
   exportError = null,
+  draftJustSaved = false,
+  isPublished = false,
   onUndo,
+  onSaveDraft,
+  onPublish,
   onDownloadPng,
   onFocusSection,
   onChangeMobileSheetSize,
@@ -2847,75 +2858,94 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
         </motion.div>
       </div>
 
-      {/* Footer Utility Bar */}
+      {/* Footer Action Bar: Save Draft + Publish + Reset Sample */}
       <div
         style={{
           backgroundColor: theme.sheetHeaderBg,
           borderColor: theme.borderColor,
         }}
-        className="flex items-center justify-between gap-2 border-t px-3.5 py-2.5 pb-safe lg:px-5"
+        className="space-y-2 border-t px-4 pt-3 pb-3 pb-safe lg:px-5"
       >
-        <div className="flex items-center gap-1">
-          {canUndo && onUndo && (
-            <button
-              type="button"
-              onClick={onUndo}
-              style={{
-                backgroundColor: theme.cardBg,
-                borderColor: theme.borderColor,
-                color: theme.inkPrimary,
-              }}
-              className="inline-flex min-h-[42px] cursor-pointer items-center gap-1 rounded-xl border px-2.5 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-80"
-            >
-              <Undo2 className="h-3.5 w-3.5" style={{ color: theme.accent }} />
-              <span>Undo</span>
-            </button>
-          )}
+        <div className="grid grid-cols-2 gap-2.5">
           <button
             type="button"
-            onClick={onResetDefaults}
-            style={{ color: theme.inkSecondary }}
-            className="inline-flex min-h-[42px] cursor-pointer items-center gap-1 rounded-xl px-2 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-75"
+            onClick={onSaveDraft ?? onClose}
+            style={{
+              backgroundColor: theme.cardBg,
+              borderColor: theme.strongBorderColor,
+              color: theme.inkPrimary,
+            }}
+            className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold whitespace-nowrap transition-opacity active:scale-[0.98] hover:opacity-85"
           >
-            <RotateCcw className="h-3.5 w-3.5" />
-            <span>Reset</span>
+            {draftJustSaved ? (
+              <>
+                <Check className="h-4 w-4 shrink-0" style={{ color: theme.accent }} />
+                <span>Draft Saved</span>
+              </>
+            ) : (
+              <>
+                <Save className="h-4 w-4 shrink-0" style={{ color: theme.accent }} />
+                <span>Save Draft</span>
+              </>
+            )}
           </button>
-        </div>
-
-        <div className="flex items-center gap-1.5">
-          {onDownloadPng && (
-            <button
-              type="button"
-              onClick={() => onDownloadPng('full')}
-              disabled={isExportingPng}
-              style={{
-                backgroundColor: theme.cardBg,
-                borderColor: theme.strongBorderColor,
-                color: theme.inkPrimary,
-              }}
-              className="inline-flex min-h-[42px] cursor-pointer items-center justify-center gap-1.5 rounded-xl border px-3 text-xs font-semibold whitespace-nowrap transition-opacity hover:opacity-85 disabled:opacity-55"
-            >
-              {isExportingPng ? (
-                <Loader2 className="h-3.5 w-3.5 animate-spin" style={{ color: theme.accent }} />
-              ) : (
-                <Download className="h-3.5 w-3.5" style={{ color: theme.accent }} />
-              )}
-              <span>{isExportingPng ? 'Saving...' : 'Download PNG'}</span>
-            </button>
-          )}
 
           <button
             type="button"
-            onClick={onClose}
+            onClick={onPublish ?? onClose}
             style={{
               backgroundColor: theme.accent,
               borderColor: theme.strongBorderColor,
               color: theme.accentContrastText,
             }}
-            className="inline-flex min-h-[42px] cursor-pointer items-center justify-center rounded-xl border px-4 text-xs font-semibold whitespace-nowrap transition-opacity hover:opacity-90"
+            className="inline-flex min-h-[46px] cursor-pointer items-center justify-center gap-2 rounded-xl border px-3 text-sm font-semibold whitespace-nowrap shadow-[0_4px_14px_rgba(0,0,0,0.14)] transition-opacity active:scale-[0.98] hover:opacity-92"
           >
-            Done
+            <Globe className="h-4 w-4 shrink-0" />
+            <span>{isPublished ? 'Update Publish' : 'Publish'}</span>
           </button>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 pt-0.5">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={onResetDefaults}
+              style={{ color: theme.inkSecondary }}
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-75"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>Reset Sample</span>
+            </button>
+
+            {canUndo && onUndo && (
+              <button
+                type="button"
+                onClick={onUndo}
+                style={{ color: theme.inkSecondary }}
+                className="inline-flex min-h-[34px] cursor-pointer items-center gap-1 text-xs font-medium whitespace-nowrap transition-opacity hover:opacity-75"
+              >
+                <Undo2 className="h-3.5 w-3.5" style={{ color: theme.accent }} />
+                <span>Undo</span>
+              </button>
+            )}
+          </div>
+
+          {onDownloadPng && (
+            <button
+              type="button"
+              onClick={() => onDownloadPng('full')}
+              disabled={isExportingPng}
+              style={{ color: theme.accent }}
+              className="inline-flex min-h-[34px] cursor-pointer items-center gap-1.5 text-xs font-semibold whitespace-nowrap transition-opacity hover:opacity-80 disabled:opacity-55"
+            >
+              {isExportingPng ? (
+                <Loader2 className="h-3.5 w-3.5 animate-spin" />
+              ) : (
+                <Download className="h-3.5 w-3.5" />
+              )}
+              <span>{isExportingPng ? 'Exporting...' : 'Download PNG'}</span>
+            </button>
+          )}
         </div>
       </div>
     </aside>

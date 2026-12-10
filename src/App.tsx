@@ -39,6 +39,13 @@ import {
 } from './hooks/useResolvedTemplateMedia';
 import { exportInvitationAsPng } from './utils/exportInvitationPng';
 import { deleteMediaRef } from './utils/mediaStore';
+import {
+  createPublishedInvitation,
+  loadPublishedRecordMap,
+  readPublishedInviteFromUrl,
+  type PublishedInvitationRecord,
+} from './utils/publishInvitation';
+import { PublishInvitationModal } from './components/editor/PublishInvitationModal';
 
 const STORAGE_CONTENT_MAP_KEY = 'wedding-atelier:content-by-template:v2';
 const STORAGE_RSVPS_KEY = 'petal-atelier:rsvps:v1';
@@ -125,11 +132,23 @@ interface FocusRequest {
 }
 
 export default function App() {
+  const initialSharedInvite = useMemo(() => readPublishedInviteFromUrl(), []);
+
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
-    VOYAGE_OF_US_TEMPLATE_ID,
+    () => initialSharedInvite?.templateId ?? VOYAGE_OF_US_TEMPLATE_ID,
   );
-  const [contentByTemplate, setContentByTemplate] =
-    useState<ContentByTemplate>(loadStoredContentMap);
+  const [contentByTemplate, setContentByTemplate] = useState<ContentByTemplate>(
+    () => {
+      const base = loadStoredContentMap();
+      if (initialSharedInvite) {
+        return {
+          ...base,
+          [initialSharedInvite.templateId]: initialSharedInvite.content,
+        };
+      }
+      return base;
+    },
+  );
   const [undoHistory, setUndoHistory] = useState<
     Record<string, InvitationContent[]>
   >({});
@@ -148,9 +167,15 @@ export default function App() {
   const [replayKey, setReplayKey] = useState(0);
   const [isExportingPng, setIsExportingPng] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
+  const [draftJustSaved, setDraftJustSaved] = useState(false);
+  const [publishedRecords, setPublishedRecords] = useState<
+    Record<string, PublishedInvitationRecord>
+  >(loadPublishedRecordMap);
+  const [publishModalOpen, setPublishModalOpen] = useState(false);
 
   const previewStageRef = useRef<HTMLDivElement | null>(null);
   const syncLabelTimerRef = useRef<number | null>(null);
+  const draftTimerRef = useRef<number | null>(null);
   const storageTimerRef = useRef<number | null>(null);
   const focusRafRef = useRef<number | null>(null);
   const latestContentMapRef = useRef<ContentByTemplate>(contentByTemplate);
@@ -288,6 +313,9 @@ export default function App() {
     return () => {
       if (syncLabelTimerRef.current) {
         window.clearTimeout(syncLabelTimerRef.current);
+      }
+      if (draftTimerRef.current) {
+        window.clearTimeout(draftTimerRef.current);
       }
       if (focusRafRef.current) {
         window.cancelAnimationFrame(focusRafRef.current);
@@ -571,6 +599,49 @@ export default function App() {
     ],
   );
 
+  const handleSaveDraft = useCallback(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_CONTENT_MAP_KEY,
+        JSON.stringify(latestContentMapRef.current),
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+    setDraftJustSaved(true);
+    showEditLabelBriefly('Draft saved');
+    if (draftTimerRef.current) {
+      window.clearTimeout(draftTimerRef.current);
+    }
+    draftTimerRef.current = window.setTimeout(() => {
+      setDraftJustSaved(false);
+    }, 2200);
+  }, [showEditLabelBriefly]);
+
+  const handlePublish = useCallback(() => {
+    try {
+      window.localStorage.setItem(
+        STORAGE_CONTENT_MAP_KEY,
+        JSON.stringify(latestContentMapRef.current),
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+    const record = createPublishedInvitation(activeTemplate, content);
+    setPublishedRecords((prev) => ({
+      ...prev,
+      [activeTemplate.id]: record,
+    }));
+    setPublishModalOpen(true);
+    showEditLabelBriefly('Invitation published');
+  }, [activeTemplate, content, showEditLabelBriefly]);
+
+  const handlePreviewPublished = useCallback(() => {
+    setPublishModalOpen(false);
+    setEditorOpen(false);
+    setReplayKey((prev) => prev + 1);
+  }, []);
+
   const handleSubmitRsvp = useCallback((submission: RsvpSubmission) => {
     setRsvps((prev) => [submission, ...prev]);
   }, []);
@@ -796,7 +867,11 @@ export default function App() {
         canUndo={canUndo}
         isExportingPng={isExportingPng}
         exportError={exportError}
+        draftJustSaved={draftJustSaved}
+        isPublished={Boolean(publishedRecords[activeTemplate.id])}
         onUndo={handleUndoLastEdit}
+        onSaveDraft={handleSaveDraft}
+        onPublish={handlePublish}
         onDownloadPng={handleDownloadPng}
         onFocusSection={handleFocusSection}
         onChangeMobileSheetSize={setMobileSheetSize}
@@ -806,6 +881,18 @@ export default function App() {
         onResetDefaults={handleResetDefaults}
         onDeleteRsvp={handleDeleteRsvp}
         onClose={handleCloseEditor}
+      />
+
+      {/* Published Invitation Share & Preview Dialog */}
+      <PublishInvitationModal
+        open={publishModalOpen}
+        template={activeTemplate}
+        content={effectiveContent}
+        record={publishedRecords[activeTemplate.id] ?? null}
+        isExportingPng={isExportingPng}
+        onDownloadPng={handleDownloadPng}
+        onPreviewPublished={handlePreviewPublished}
+        onClose={() => setPublishModalOpen(false)}
       />
 
       {/* Interactive Multi-Guest Customizable RSVP Modal */}
