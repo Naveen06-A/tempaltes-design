@@ -528,7 +528,7 @@ export function getEditableImageSlotsForTemplate(
     return [coverSlot, ...builtinSlots];
   }
 
-  // Birthday & Anniversary templates support custom Feature Photo & Venue Photo frames
+  // Birthday, Anniversary & Graduation templates support custom Feature Photo & Venue Photo frames
   return [
     coverSlot,
     {
@@ -536,18 +536,27 @@ export function getEditableImageSlotsForTemplate(
       label:
         template.category === 'birthday'
           ? 'Birthday Honoree / Party Photo'
-          : 'Couple Anniversary Photo',
+          : template.category === 'graduation'
+            ? 'Graduate Portrait / Milestone Photo'
+            : 'Couple Anniversary Photo',
       description:
-        'Displays a fitted custom photo banner inside the Story / Highlights section',
+        template.category === 'graduation'
+          ? 'Displays a fitted graduate portrait or campus photo inside the Academic Milestones section'
+          : 'Displays a fitted custom photo banner inside the Story / Highlights section',
       defaultUrl: '',
       section: 'story',
       isOptionalSlot: true,
     },
     {
       key: 'venue-feature-photo',
-      label: 'Venue / Celebration Photo',
+      label:
+        template.category === 'graduation'
+          ? 'Campus / Ceremony Hall Photo'
+          : 'Venue / Celebration Photo',
       description:
-        'Displays a fitted custom photo card inside the Venue & Stay section',
+        template.category === 'graduation'
+          ? 'Displays a fitted campus or reception hall photo inside the Campus & Stay section'
+          : 'Displays a fitted custom photo card inside the Venue & Stay section',
       defaultUrl: '',
       section: 'stay',
       isOptionalSlot: true,

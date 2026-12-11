@@ -167,7 +167,11 @@ export interface RsvpSubmission {
   submittedAt: string;
 }
 
-export type InvitationCategory = 'wedding' | 'birthday' | 'anniversary';
+export type InvitationCategory =
+  | 'wedding'
+  | 'birthday'
+  | 'anniversary'
+  | 'graduation';
 
 export interface InvitationTemplateDefinition {
   id: string;

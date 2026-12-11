@@ -51,7 +51,7 @@ export const PublishInvitationModal: React.FC<PublishInvitationModalProps> = ({
     typeof navigator !== 'undefined' && typeof navigator.share === 'function';
 
   const eventTitle =
-    template.category === 'birthday'
+    template.category === 'birthday' || template.category === 'graduation'
       ? `${content.partnerOne} · ${content.partnerTwo}`
       : `${content.partnerOne} & ${content.partnerTwo}`;
 

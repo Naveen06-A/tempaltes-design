@@ -13,6 +13,7 @@ import {
   Gem,
   Gift,
   Globe,
+  GraduationCap,
   Heart,
   Image as ImageIcon,
   LayoutGrid,
@@ -43,6 +44,7 @@ import type {
 import {
   ANNIVERSARY_TEMPLATES,
   BIRTHDAY_TEMPLATES,
+  GRADUATION_TEMPLATES,
   TEMPLATE_REGISTRY,
   WEDDING_TEMPLATES,
   buildMapsUrl,
@@ -120,6 +122,7 @@ const FIELD_EDIT_META: Partial<
       label: string;
       birthdayLabel?: string;
       anniversaryLabel?: string;
+      graduationLabel?: string;
     }
   >
 > = {
@@ -127,28 +130,33 @@ const FIELD_EDIT_META: Partial<
     section: 'cover',
     label: 'Monogram',
     anniversaryLabel: 'Milestone Years',
+    graduationLabel: 'Class / Degree',
   },
   partnerOne: {
     section: 'cover',
     label: 'Partner 1',
     birthdayLabel: 'Honoree Name',
+    graduationLabel: 'Graduate Name',
   },
   partnerTwo: {
     section: 'cover',
     label: 'Partner 2',
     birthdayLabel: 'Age / Line',
+    graduationLabel: 'Degree & Honors',
   },
   weddingDate: {
     section: 'cover',
     label: 'Wedding Date',
     birthdayLabel: 'Party Date',
     anniversaryLabel: 'Anniversary Date',
+    graduationLabel: 'Commencement Date',
   },
   weddingTime: {
     section: 'cover',
     label: 'Ceremony Time',
     birthdayLabel: 'Party Time',
     anniversaryLabel: 'Celebration Time',
+    graduationLabel: 'Ceremony Time',
   },
   venueName: { section: 'cover', label: 'Venue Name' },
   venueLocation: { section: 'cover', label: 'Venue Location' },
@@ -162,12 +170,14 @@ const FIELD_EDIT_META: Partial<
     label: 'Family Line 1',
     birthdayLabel: 'Host Line 1',
     anniversaryLabel: 'Anniversary Headline',
+    graduationLabel: 'Host / Family Line',
   },
   familiesLineTwo: {
     section: 'countdown',
     label: 'Family Line 2',
     birthdayLabel: 'Host Line 2',
     anniversaryLabel: 'Anniversary Subline',
+    graduationLabel: 'Graduation Subline',
   },
   weddingIsoDate: { section: 'countdown', label: 'Countdown Timer' },
   loveStory: {
@@ -175,6 +185,7 @@ const FIELD_EDIT_META: Partial<
     label: 'Story Chapter',
     birthdayLabel: 'Birthday Highlight',
     anniversaryLabel: 'Anniversary Milestone',
+    graduationLabel: 'Academic Milestone',
   },
   welcomeEventTitle: { section: 'welcome', label: 'Welcome Event' },
   welcomeEventVenue: { section: 'welcome', label: 'Welcome Venue' },
@@ -187,21 +198,25 @@ const FIELD_EDIT_META: Partial<
     section: 'stay',
     label: 'Travel Note',
     birthdayLabel: 'Directions Note',
+    graduationLabel: 'Campus Arrival Note',
   },
   stayConciergeEmail: {
     section: 'stay',
     label: 'Concierge Email',
     birthdayLabel: 'Host Contact Email',
+    graduationLabel: 'Family Contact Email',
   },
   stayBookingCode: {
     section: 'stay',
     label: 'Booking Code',
     birthdayLabel: 'Parking / Access Code',
+    graduationLabel: 'Parking / Hotel Code',
   },
   hotels: {
     section: 'stay',
     label: 'Stay & Hotel',
     birthdayLabel: 'Nearby Spot',
+    graduationLabel: 'Campus / Hotel Spot',
   },
   giftHeadline: { section: 'gift', label: 'Gift Headline' },
   giftNote: { section: 'gift', label: 'Gift Message' },
@@ -277,6 +292,7 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
 
   const isBirthday = template.category === 'birthday';
   const isAnniversary = template.category === 'anniversary';
+  const isGraduation = template.category === 'graduation';
 
   useEffect(() => {
     setGalleryCategory(template.category ?? 'wedding');
@@ -362,11 +378,13 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
     const section = def?.section ?? activeSection;
     const fieldLabel =
       labelOverride ??
-      (isBirthday && def?.birthdayLabel
-        ? def.birthdayLabel
-        : isAnniversary && def?.anniversaryLabel
-          ? def.anniversaryLabel
-          : def?.label) ??
+      (isGraduation && def?.graduationLabel
+        ? def.graduationLabel
+        : isBirthday && def?.birthdayLabel
+          ? def.birthdayLabel
+          : isAnniversary && def?.anniversaryLabel
+            ? def.anniversaryLabel
+            : def?.label) ??
       'Invitation';
     const matchText =
       matchTextOverride ?? (typeof value === 'string' ? value : undefined);
@@ -806,12 +824,16 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   className="block text-xs font-medium"
                   style={{ color: theme.inkSecondary }}
                 >
-                  Monogram
+                  {isGraduation
+                    ? 'Class / Tag'
+                    : isAnniversary
+                      ? 'Years'
+                      : 'Monogram'}
                 </label>
                 <input
                   id="edit-monogram"
                   type="text"
-                  maxLength={12}
+                  maxLength={16}
                   value={content.monogram}
                   onChange={(e) => updateField('monogram', e.target.value)}
                   style={inputStyle}
@@ -825,12 +847,16 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   className="block text-xs font-medium"
                   style={{ color: theme.inkSecondary }}
                 >
-                  {isBirthday ? 'Honoree' : 'Partner 1'}
+                  {isGraduation
+                    ? 'Graduate'
+                    : isBirthday
+                      ? 'Honoree'
+                      : 'Partner 1'}
                 </label>
                 <input
                   id="edit-partner-one"
                   type="text"
-                  maxLength={28}
+                  maxLength={32}
                   value={content.partnerOne}
                   onChange={(e) => updateField('partnerOne', e.target.value)}
                   style={inputStyle}
@@ -844,12 +870,16 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   className="block text-xs font-medium"
                   style={{ color: theme.inkSecondary }}
                 >
-                  {isBirthday ? 'Age / Line' : 'Partner 2'}
+                  {isGraduation
+                    ? 'Degree / Honors'
+                    : isBirthday
+                      ? 'Age / Line'
+                      : 'Partner 2'}
                 </label>
                 <input
                   id="edit-partner-two"
                   type="text"
-                  maxLength={28}
+                  maxLength={40}
                   value={content.partnerTwo}
                   onChange={(e) => updateField('partnerTwo', e.target.value)}
                   style={inputStyle}
@@ -865,11 +895,13 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   className="block text-xs font-medium"
                   style={{ color: theme.inkSecondary }}
                 >
-                  {isBirthday
-                    ? 'Party Date'
-                    : isAnniversary
-                      ? 'Anniversary Date'
-                      : 'Wedding Date'}
+                  {isGraduation
+                    ? 'Commencement Date'
+                    : isBirthday
+                      ? 'Party Date'
+                      : isAnniversary
+                        ? 'Anniversary Date'
+                        : 'Wedding Date'}
                 </label>
                 <input
                   id="edit-date"
@@ -887,11 +919,13 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   className="block text-xs font-medium"
                   style={{ color: theme.inkSecondary }}
                 >
-                  {isBirthday
-                    ? 'Party Time'
-                    : isAnniversary
-                      ? 'Celebration Time'
-                      : 'Ceremony Time'}
+                  {isGraduation
+                    ? 'Ceremony Time'
+                    : isBirthday
+                      ? 'Party Time'
+                      : isAnniversary
+                        ? 'Celebration Time'
+                        : 'Ceremony Time'}
                 </label>
                 <input
                   id="edit-time"
@@ -1148,7 +1182,13 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   className="block text-xs font-medium"
                   style={{ color: theme.inkSecondary }}
                 >
-                  Family Line 1
+                  {isGraduation
+                    ? 'Host / Family Line'
+                    : isBirthday
+                      ? 'Host Line 1'
+                      : isAnniversary
+                        ? 'Anniversary Headline'
+                        : 'Family Line 1'}
                 </label>
                 <input
                   id="edit-family-1"
@@ -1165,7 +1205,13 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   className="block text-xs font-medium"
                   style={{ color: theme.inkSecondary }}
                 >
-                  Family Line 2
+                  {isGraduation
+                    ? 'Graduation Subline'
+                    : isBirthday
+                      ? 'Host Line 2'
+                      : isAnniversary
+                        ? 'Anniversary Subline'
+                        : 'Family Line 2'}
                 </label>
                 <input
                   id="edit-family-2"
@@ -1227,11 +1273,13 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   className="text-xs font-semibold tracking-[0.08em] uppercase"
                   style={{ color: theme.accent }}
                 >
-                  {isBirthday
-                    ? 'Birthday Highlights'
-                    : isAnniversary
-                      ? 'Our Years Together'
-                      : 'Our Love Story Chapters'}
+                  {isGraduation
+                    ? 'Academic Milestones'
+                    : isBirthday
+                      ? 'Birthday Highlights'
+                      : isAnniversary
+                        ? 'Our Years Together'
+                        : 'Our Love Story Chapters'}
                 </h3>
                 <button
                   type="button"
@@ -1243,7 +1291,11 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                         id: `story-${Date.now().toString(36)}`,
                         chapter: nextNum,
                         year: String(new Date().getFullYear()),
-                        title: isBirthday ? 'New Party Highlight' : 'A New Chapter',
+                        title: isGraduation
+                          ? 'New Academic Milestone'
+                          : isBirthday
+                            ? 'New Party Highlight'
+                            : 'A New Chapter',
                         location: content.venueLocation || 'Together',
                         story: 'Add your favorite memory or special detail here.',
                       },
@@ -2731,21 +2783,23 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                 className="font-editorial text-lg font-semibold"
                 style={{ color: theme.inkPrimary }}
               >
-                {galleryCategory === 'anniversary'
-                  ? `Anniversary Collection (${ANNIVERSARY_TEMPLATES.length})`
-                  : galleryCategory === 'birthday'
-                    ? `Birthday Collection (${BIRTHDAY_TEMPLATES.length})`
-                    : `Wedding Collection (${WEDDING_TEMPLATES.length})`}
+                {galleryCategory === 'graduation'
+                  ? `Graduation Collection (${GRADUATION_TEMPLATES.length})`
+                  : galleryCategory === 'anniversary'
+                    ? `Anniversary Collection (${ANNIVERSARY_TEMPLATES.length})`
+                    : galleryCategory === 'birthday'
+                      ? `Birthday Collection (${BIRTHDAY_TEMPLATES.length})`
+                      : `Wedding Collection (${WEDDING_TEMPLATES.length})`}
               </h3>
               <p
                 className="mt-0.5 text-xs leading-relaxed"
                 style={{ color: theme.inkMuted }}
               >
-                Switch between Anniversary, Birthday, and Wedding collections — the live editor and RSVP form adapt automatically.
+                Switch between Graduation, Anniversary, Birthday, and Wedding collections — the live editor and RSVP form adapt automatically.
               </p>
             </div>
 
-            {/* Dedicated Anniversary / Birthday / Wedding Collection Switcher */}
+            {/* Dedicated Graduation / Anniversary / Birthday / Wedding Collection Switcher */}
             <div
               role="tablist"
               aria-label="Template occasion collections"
@@ -2753,10 +2807,15 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                 backgroundColor: theme.cardBg,
                 borderColor: theme.borderColor,
               }}
-              className="grid grid-cols-3 gap-1 rounded-xl border p-1"
+              className="grid grid-cols-2 gap-1 rounded-xl border p-1 sm:grid-cols-4"
             >
               {(
                 [
+                  {
+                    id: 'graduation' as const,
+                    label: `Graduation (${GRADUATION_TEMPLATES.length})`,
+                    icon: GraduationCap,
+                  },
                   {
                     id: 'anniversary' as const,
                     label: `Anniversary (${ANNIVERSARY_TEMPLATES.length})`,
@@ -2791,7 +2850,7 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                           }
                         : { color: theme.inkSecondary }
                     }
-                    className="flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold transition-all active:scale-[0.98]"
+                    className="flex min-h-[40px] cursor-pointer items-center justify-center gap-1 rounded-lg px-2 text-[11px] font-semibold whitespace-nowrap transition-all active:scale-[0.98]"
                   >
                     <Icon className="h-3.5 w-3.5 shrink-0" />
                     <span className="truncate">{cat.label}</span>
@@ -2801,11 +2860,13 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
             </div>
 
             <div className="space-y-4">
-              {(galleryCategory === 'anniversary'
-                ? ANNIVERSARY_TEMPLATES
-                : galleryCategory === 'birthday'
-                  ? BIRTHDAY_TEMPLATES
-                  : WEDDING_TEMPLATES
+              {(galleryCategory === 'graduation'
+                ? GRADUATION_TEMPLATES
+                : galleryCategory === 'anniversary'
+                  ? ANNIVERSARY_TEMPLATES
+                  : galleryCategory === 'birthday'
+                    ? BIRTHDAY_TEMPLATES
+                    : WEDDING_TEMPLATES
               ).map((item) => {
                 const previewContent =
                   item.id === template.id ? content : item.defaultContent;
