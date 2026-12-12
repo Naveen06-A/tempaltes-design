@@ -12,12 +12,15 @@ import {
   AZURE_HORIZON_TEMPLATE_ID,
   BLUEPRINT_HORIZON_TEMPLATE_ID,
   CHATEAU_GATES_TEMPLATE_ID,
+  COPPER_TOQUE_TEMPLATE_ID,
   COSMIC_ORBIT_TEMPLATE_ID,
   CRIMSON_SEAL_TEMPLATE_ID,
   DOVE_DISPATCH_TEMPLATE_ID,
+  ELIXIR_CREST_TEMPLATE_ID,
   EMERALD_IRIS_TEMPLATE_ID,
   GILDED_KEEPSAKE_TEMPLATE_ID,
   GOLDEN_TASSEL_TEMPLATE_ID,
+  GOLDEN_WINGS_TEMPLATE_ID,
   GRAND_OVERTURE_TEMPLATE_ID,
   HARMONIA_SONATA_TEMPLATE_ID,
   JUNGLE_SAFARI_TEMPLATE_ID,
@@ -60,6 +63,9 @@ import { GoldenTasselReveal } from './graduation/golden-tassel/GoldenTasselRevea
 import { CrimsonSealReveal } from './graduation/crimson-seal/CrimsonSealReveal';
 import { WhiteCoatReveal } from './graduation/white-coat/WhiteCoatReveal';
 import { BlueprintHorizonReveal } from './graduation/blueprint-horizon/BlueprintHorizonReveal';
+import { ElixirCrestReveal } from './graduation/elixir-crest/ElixirCrestReveal';
+import { CopperToqueReveal } from './graduation/copper-toque/CopperToqueReveal';
+import { GoldenWingsReveal } from './graduation/golden-wings/GoldenWingsReveal';
 
 import { PetalAtelierPreviewCard } from './wedding/petal-atelier/PetalAtelierPreviewCard';
 import { GildedKeepsakePreviewCard } from './wedding/gilded-keepsake/GildedKeepsakePreviewCard';
@@ -87,6 +93,9 @@ import { GoldenTasselPreviewCard } from './graduation/golden-tassel/GoldenTassel
 import { CrimsonSealPreviewCard } from './graduation/crimson-seal/CrimsonSealPreviewCard';
 import { WhiteCoatPreviewCard } from './graduation/white-coat/WhiteCoatPreviewCard';
 import { BlueprintHorizonPreviewCard } from './graduation/blueprint-horizon/BlueprintHorizonPreviewCard';
+import { ElixirCrestPreviewCard } from './graduation/elixir-crest/ElixirCrestPreviewCard';
+import { CopperToquePreviewCard } from './graduation/copper-toque/CopperToquePreviewCard';
+import { GoldenWingsPreviewCard } from './graduation/golden-wings/GoldenWingsPreviewCard';
 
 interface TemplateRendererProps {
   template: InvitationTemplateDefinition;
@@ -131,6 +140,12 @@ export const TemplateRenderer: React.FC<TemplateRendererProps> = React.memo(({
   };
 
   switch (template.id) {
+    case ELIXIR_CREST_TEMPLATE_ID:
+      return <ElixirCrestReveal key={template.id} {...sharedProps} />;
+    case COPPER_TOQUE_TEMPLATE_ID:
+      return <CopperToqueReveal key={template.id} {...sharedProps} />;
+    case GOLDEN_WINGS_TEMPLATE_ID:
+      return <GoldenWingsReveal key={template.id} {...sharedProps} />;
     case GOLDEN_TASSEL_TEMPLATE_ID:
       return <GoldenTasselReveal key={template.id} {...sharedProps} />;
     case CRIMSON_SEAL_TEMPLATE_ID:
@@ -206,6 +221,12 @@ export const TemplatePreviewCard: React.FC<TemplatePreviewCardProps> = React.mem
 }) => {
   const props = { template, content, selected, onSelect };
   switch (template.id) {
+    case ELIXIR_CREST_TEMPLATE_ID:
+      return <ElixirCrestPreviewCard {...props} />;
+    case COPPER_TOQUE_TEMPLATE_ID:
+      return <CopperToquePreviewCard {...props} />;
+    case GOLDEN_WINGS_TEMPLATE_ID:
+      return <GoldenWingsPreviewCard {...props} />;
     case GOLDEN_TASSEL_TEMPLATE_ID:
       return <GoldenTasselPreviewCard {...props} />;
     case CRIMSON_SEAL_TEMPLATE_ID:

@@ -1189,7 +1189,12 @@
 .live-edit-preview-mode .animate-gem-orbit-3d,
 .live-edit-preview-mode .animate-grad-confetti,
 .live-edit-preview-mode .animate-ecg-sweep,
-.live-edit-preview-mode .animate-blueprint-grid-pan {
+.live-edit-preview-mode .animate-blueprint-grid-pan,
+.live-edit-preview-mode .animate-molecule-orbit-3d,
+.live-edit-preview-mode .animate-molecule-mote,
+.live-edit-preview-mode .animate-culinary-steam,
+.live-edit-preview-mode .animate-wings-glide-3d,
+.live-edit-preview-mode .animate-runway-beacon {
   animation-play-state: paused !important;
 }
 
@@ -1687,6 +1692,106 @@
   will-change: transform;
 }
 
+@keyframes moleculeOrbit3D {
+  0% {
+    transform: perspective(900px) rotateX(16deg) rotateY(0deg) rotateZ(0deg);
+  }
+  50% {
+    transform: perspective(900px) rotateX(-14deg) rotateY(180deg) rotateZ(8deg);
+  }
+  100% {
+    transform: perspective(900px) rotateX(16deg) rotateY(360deg) rotateZ(0deg);
+  }
+}
+
+@keyframes moleculeMoteRise {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.75);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.85;
+  }
+  70% {
+    transform: translate3d(var(--mote-drift, 12px), -36px, 0) scale(1.08);
+    opacity: 0.72;
+  }
+  100% {
+    transform: translate3d(calc(var(--mote-drift, 12px) * -0.5), -74px, 0) scale(0.65);
+    opacity: 0;
+  }
+}
+
+@keyframes culinarySteamRise {
+  0% {
+    transform: translate3d(0, 10px, 0) scaleX(0.9);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.65;
+  }
+  70% {
+    transform: translate3d(6px, -24px, 0) scaleX(1.12);
+    opacity: 0.35;
+  }
+  100% {
+    transform: translate3d(-4px, -48px, 0) scaleX(1.22);
+    opacity: 0;
+  }
+}
+
+@keyframes wingsGlide3D {
+  0%,
+  100% {
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(8deg) rotateY(-8deg) rotateZ(-2deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(0, -8px, 16px) rotateX(-5deg) rotateY(8deg) rotateZ(2deg);
+  }
+}
+
+@keyframes runwayBeaconPulse {
+  0%,
+  100% {
+    opacity: 0.25;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.25);
+  }
+}
+
+.animate-molecule-orbit-3d {
+  animation: moleculeOrbit3D 16s linear infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-molecule-mote {
+  animation: moleculeMoteRise var(--mote-duration, 6.8s) ease-in-out infinite;
+  animation-delay: var(--mote-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-culinary-steam {
+  animation: culinarySteamRise var(--steam-duration, 4.2s) ease-out infinite;
+  animation-delay: var(--steam-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-wings-glide-3d {
+  animation: wingsGlide3D 5.8s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-runway-beacon {
+  animation: runwayBeaconPulse 1.8s ease-in-out infinite;
+  animation-delay: var(--beacon-delay, 0s);
+  will-change: transform, opacity;
+}
+
 /* Clean hidden scrollbar for horizontal editor section tabs on mobile */
 .no-scrollbar::-webkit-scrollbar {
   display: none;
@@ -1744,6 +1849,11 @@
   .animate-wax-seal-3d,
   .animate-ecg-sweep,
   .animate-blueprint-grid-pan,
+  .animate-molecule-orbit-3d,
+  .animate-molecule-mote,
+  .animate-culinary-steam,
+  .animate-wings-glide-3d,
+  .animate-runway-beacon,
   .animate-water-ripple-ring,
   .animate-aqua-bubble,
   .animate-orb-buoyant,

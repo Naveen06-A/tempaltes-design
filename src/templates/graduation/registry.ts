@@ -732,7 +732,535 @@ export const BLUEPRINT_HORIZON_TEMPLATE: InvitationTemplateDefinition = {
   defaultContent: BLUEPRINT_HORIZON_DEFAULT_CONTENT,
 };
 
+/* =====================================================================
+   5. ELIXIR CREST — PHARMACY / PHARM.D. GRADUATION
+   ===================================================================== */
+export const ELIXIR_CREST_TEMPLATE_ID = 'elixir-crest-pharmd';
+
+export const ELIXIR_CREST_PALETTE = {
+  primaryBlush: '#5B2C8E',
+  dustyRose: '#1AB394',
+  peach: '#EDE5F8',
+  champagneGold: '#D4A43A',
+  lightGold: '#F4F1FA',
+  ivory: '#FAF9FE',
+  warmCocoa: '#1E1730',
+  deepRose: '#441D70',
+} as const;
+
+export const ELIXIR_CREST_DEFAULT_CONTENT: InvitationContent = {
+  language: 'en',
+  monogram: 'PHARM.D. · 2026',
+  introStanzaOne: 'From first molecular bond to clinical mastery —',
+  introStanzaTwo: 'celebrate the hooding & graduation of',
+  partnerOne: 'DR. ELENA VANCE',
+  partnerTwo: 'Doctor of Pharmacy · Magna Cum Laude',
+  weddingDate: 'Saturday, 30 May 2026',
+  weddingIsoDate: '2026-05-30T16:30:00+00:00',
+  weddingTime: '4:30 PM · Doctoral Hooding & Glass Conservatory Reception',
+  venueName: 'Botanical Apothecary & Sciences Hall',
+  venueLocation: 'San Francisco, California',
+  mapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Conservatory+of+Flowers+San+Francisco,+CA',
+  additionalMessage:
+    'After six years of pharmacology labs, compounding rotations, and patient care, celebrate Elena’s Doctor of Pharmacy degree and clinical residency match.',
+  celebrationDetails: 'PHARM.D. HOODING · OATH OF A PHARMACIST · BOTANICAL GALA',
+  rsvpDeadline: 'Kindly RSVP by 10 May 2026',
+  rsvpEnabled: true,
+  maxGuestsPerRsvp: 6,
+  rsvpConfig: createGraduationRsvpConfig({
+    foodLabel: 'Conservatory Dinner Entrée',
+    foodOptions: [
+      'Pacific Halibut & Meyer Lemon Herb Emulsion',
+      'Filet Mignon & Blackberry Thyme Reduction',
+      'Heirloom Burrata & Mint Pea Ravioli (V)',
+      'Botanical Wild Mushroom & Farro Bowl (Vegan)',
+    ],
+    drinkLabel: 'Apothecary Bar Elixir',
+    drinkOptions: [
+      'Vintage Blanc de Blancs Champagne',
+      'Botanical Lavender & Mint Fizz (Zero-Proof)',
+      'Napa Valley Pinot Noir / Sauvignon Blanc',
+      'Sparkling Elderflower & Butterfly Pea Tonic',
+    ],
+  }),
+  musicEnabled: true,
+  musicTitle: 'Crystal Conservatory Harp & Strings',
+  musicUrl: '/media/audio/ambient-theme.mp3',
+  familiesLineOne: 'Proudly Hosted by the Vance Family',
+  familiesLineTwo: 'Honoring the conferral of the Doctor of Pharmacy degree',
+  loveStory: [
+    {
+      id: 'elixir-m1',
+      chapter: 'ELIXIR 01',
+      year: '2021',
+      title: 'Organic Synthesis & First Lab Coat',
+      location: 'Molecular Sciences Wing',
+      story:
+        'Pipettes, crystal flasks, and midnight organic chemistry notebooks where curiosity turned into a lifelong calling in therapeutic science.',
+    },
+    {
+      id: 'elixir-m2',
+      chapter: 'ELIXIR 02',
+      year: '2023',
+      title: 'Compounding Lab & White Coat Oath',
+      location: 'Apothecary Teaching Suite',
+      story:
+        'Mastered sterile compounding, botanical formulations, and recited the Pledge of Professionalism surrounded by mentors and classmates.',
+    },
+    {
+      id: 'elixir-m3',
+      chapter: 'ELIXIR 03',
+      year: '2025',
+      title: 'Clinical Oncology & ICU Rotations',
+      location: 'Bay Medical Center',
+      story:
+        'Rounded alongside physicians and nurses, optimizing life-saving therapies and publishing pediatric pharmacogenomics research.',
+    },
+    {
+      id: 'elixir-m4',
+      chapter: 'ELIXIR 04',
+      year: '2026',
+      title: 'Doctor of Pharmacy & PGY-1 Match',
+      location: 'Botanical Sciences Hall',
+      story:
+        'Matched to our first-choice clinical pharmacy residency—ready to don the olive-and-gold doctoral hood and celebrate with family and friends.',
+    },
+  ],
+  welcomeEventTitle: 'Botanical Elixir & Champagne Reception',
+  welcomeEventVenue: 'Glass Apothecary Terrace',
+  welcomeEventDate: 'Saturday, 30 May 2026 · 3:45 PM',
+  welcomeEventNote: 'Color-shifting lavender spritzes, chilled champagne & doctoral portraits',
+  timeline: [
+    {
+      id: 'elixir-t1',
+      time: '4:30 PM',
+      title: 'Pharm.D. Hooding & Oath of a Pharmacist',
+      subtitle: 'Academic processional, olive-green velvet hooding & conferral',
+    },
+    {
+      id: 'elixir-t2',
+      time: '5:45 PM',
+      title: 'Botanical Conservatory Cocktail Hour',
+      subtitle: 'Signature herbal elixirs, acoustic strings & family portraits',
+    },
+    {
+      id: 'elixir-t3',
+      time: '6:45 PM',
+      title: 'Celebration Dinner & Family Toasts',
+      subtitle: 'Three-course California coastal menu & mentorship tributes',
+    },
+    {
+      id: 'elixir-t4',
+      time: '8:30 PM',
+      title: 'Dessert Lab & Evening Dancing',
+      subtitle: 'Lavender-mint patisserie bar, espresso tonics & dance floor',
+    },
+  ],
+  dressCodeTitle: 'Botanical Cocktail & Royal Violet',
+  dressCodeSubtitle:
+    'Cocktail dresses or tailored suits in amethyst violet, seafoam mint, champagne gold, crisp ivory, or midnight navy.',
+  stayIntro:
+    'Valet parking is available at the Sciences Hall Courtyard, with boutique stays minutes away in Pacific Heights.',
+  stayConciergeEmail: '',
+  stayBookingCode: 'PHARM-2026',
+  hotels: [
+    {
+      id: 'elixir-loc-1',
+      name: 'Hotel Drisco Pacific Heights',
+      distance: '6 min drive to Sciences Hall',
+      note: 'Sunlit Edwardian suites · Complimentary morning gourmet breakfast',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Hotel+Drisco+San+Francisco,+CA',
+    },
+    {
+      id: 'elixir-loc-2',
+      name: 'Sciences Hall Visitor Garage',
+      distance: 'Direct courtyard walkway',
+      note: 'Validated graduation guest parking with code PHARM-2026',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=UCSF+Parnassus+San+Francisco,+CA',
+    },
+  ],
+  giftHeadline: 'Your encouragement was the finest prescription for every milestone.',
+  giftNote:
+    'No gifts are expected—tap the apothecary seal below to read Dr. Vance’s Residency Launch note and leave a wish for her next chapter.',
+  giftRegistryLabel: 'PGY-1 Clinical Residency Launch Fund',
+  giftRegistryDetails: 'Apothecary Keepsake Ref · DR-VANCE-PHARMD26',
+};
+
+export const ELIXIR_CREST_TEMPLATE: InvitationTemplateDefinition = {
+  id: ELIXIR_CREST_TEMPLATE_ID,
+  category: 'graduation',
+  name: 'Elixir Crest',
+  subtitle: 'Pharm.D. · Molecular Lab & Mortar Crest',
+  description:
+    'Luminous mint-and-violet molecules assemble in a crystal laboratory into a glowing mortar, laurel wreath, and graduation cap framed by DNA helices—paired with an interactive 3D molecular orbit countdown, 3D flipping glassmorphic periodic milestone tiles, and a glowing apothecary seal keepsake.',
+  collection: 'Graduation Collection',
+  aspectRatio: '9:16',
+  palette: ELIXIR_CREST_PALETTE,
+  openingVideoUrl: '/media/graduation/elixir-crest-opening.mp4',
+  openingPosterUrl: '/media/graduation/elixir-crest-poster.jpg',
+  finalBloomFrameUrl: '/media/graduation/elixir-crest-final-frame.jpg',
+  defaultContent: ELIXIR_CREST_DEFAULT_CONTENT,
+};
+
+/* =====================================================================
+   6. COPPER TOQUE — CULINARY ARTS GRADUATION
+   ===================================================================== */
+export const COPPER_TOQUE_TEMPLATE_ID = 'copper-toque-culinary';
+
+export const COPPER_TOQUE_PALETTE = {
+  primaryBlush: '#B5622E',
+  dustyRose: '#4F6F3E',
+  peach: '#F4EBDC',
+  champagneGold: '#D59B42',
+  lightGold: '#FAF3E6',
+  ivory: '#FCF8F1',
+  warmCocoa: '#2A1B14',
+  deepRose: '#8E481D',
+} as const;
+
+export const COPPER_TOQUE_DEFAULT_CONTENT: InvitationContent = {
+  language: 'en',
+  monogram: 'CHEF · CLASS OF 2026',
+  introStanzaOne: 'From first copper flame to the chef’s table —',
+  introStanzaTwo: 'celebrate the culinary graduation of',
+  partnerOne: 'CHEF LUCAS MOREAU',
+  partnerTwo: 'Grand Diplôme · Culinary Arts Honors',
+  weddingDate: 'Sunday, 7 June 2026',
+  weddingIsoDate: '2026-06-07T17:30:00+00:00',
+  weddingTime: '5:30 PM · Diploma Presentation & Tasting Dinner',
+  venueName: 'The Copper Conservatory & Bistro Hall',
+  venueLocation: 'Napa Valley, California',
+  mapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Culinary+Institute+of+America+Greystone+St+Helena,+CA',
+  additionalMessage:
+    'After thousands of hours perfecting knife skills, stocks, pastry lamination, and Michelin-style plating, gather at our table for Lucas’s graduation tasting celebration.',
+  celebrationDetails: 'TOQUE PRESENTATION · FOUR-COURSE TASTING · VINEYARD TOAST',
+  rsvpDeadline: 'Kindly respond by 18 May 2026',
+  rsvpEnabled: true,
+  maxGuestsPerRsvp: 6,
+  rsvpConfig: createGraduationRsvpConfig({
+    foodLabel: 'Chef’s Graduation Tasting Main',
+    foodOptions: [
+      'Pan-Seared Hokkaido Scallops & Herb Oil',
+      'Butter-Basted Duck Breast & Cherry Jus',
+      'Roasted Maitake & Black Truffle Risotto (V)',
+      'Heirloom Ratatouille & Saffron Velouté (Vegan)',
+    ],
+    drinkLabel: 'Sommelier & Cellar Pairing',
+    drinkOptions: [
+      'Grower Champagne Brut Reserve',
+      'Napa Estate Chardonnay & Cabernet Flight',
+      'Rosemary & Blood Orange Shrub Spritz (Zero-Proof)',
+      'Single-Origin Espresso & Digestif',
+    ],
+  }),
+  musicEnabled: true,
+  musicTitle: 'Parisian Bistro Acoustic Quartet',
+  musicUrl: '/media/audio/ambient-theme.mp3',
+  familiesLineOne: 'Warmly Hosted by the Moreau Family',
+  familiesLineTwo: 'Celebrating the conferral of the Grand Diplôme in Culinary Arts',
+  loveStory: [
+    {
+      id: 'toque-m1',
+      chapter: 'COURSE I',
+      year: '2023',
+      title: 'Knife Skills & Classic French Stocks',
+      location: 'Foundations Kitchen 01',
+      story:
+        'Crisp white chef jackets, razor-sharp carbon blades, and learning how patience, fire, and salt transform simple ingredients.',
+    },
+    {
+      id: 'toque-m2',
+      chapter: 'COURSE II',
+      year: '2024',
+      title: 'Pâtisserie, Hearth Breads & Sauces',
+      location: 'Viennoiserie Atelier',
+      story:
+        '5:00 AM croissant lamination, golden copper caramel pans, and discovering the delicate harmony of sweet and savory plating.',
+    },
+    {
+      id: 'toque-m3',
+      chapter: 'COURSE III',
+      year: '2025',
+      title: 'Externship on the Michelin Line',
+      location: 'Yountville & Lyon',
+      story:
+        'Worked garde-manger and fish station during high-tempo dinner services, plating with tweezers and learning grace under kitchen fire.',
+    },
+    {
+      id: 'toque-m4',
+      chapter: 'COURSE IV',
+      year: '2026',
+      title: 'Capstone Tasting Menu & Grand Diplôme',
+      location: 'The Copper Conservatory',
+      story:
+        'Earned Top Capstone Honors for a five-course seasonal menu—now ready to raise a copper cloche and celebrate with everyone we love.',
+    },
+  ],
+  welcomeEventTitle: 'Amuse-Bouche & Vineyard Aperitif',
+  welcomeEventVenue: 'Herb Garden Terrace',
+  welcomeEventDate: 'Sunday, 7 June 2026 · 4:45 PM',
+  welcomeEventNote: 'Passed seared-scallop bites, sparkling rosé & kitchen-portrait gallery',
+  timeline: [
+    {
+      id: 'toque-t1',
+      time: '5:30 PM',
+      title: 'Chef’s Toque & Diploma Conferral',
+      subtitle: 'Culinary faculty remarks, medal presentation & family photos',
+    },
+    {
+      id: 'toque-t2',
+      time: '6:15 PM',
+      title: 'Herb Garden Champagne & Canapés',
+      subtitle: 'Seasonal amuse-bouche curated by Chef Lucas & classmates',
+    },
+    {
+      id: 'toque-t3',
+      time: '7:00 PM',
+      title: 'Four-Course Graduation Tasting Dinner',
+      subtitle: 'Seated candlelit tasting menu with sommelier wine pairings',
+    },
+    {
+      id: 'toque-t4',
+      time: '9:00 PM',
+      title: 'Flambé Dessert Finale & Espresso Bar',
+      subtitle: 'Tableside dessert showcase, heartfelt toasts & keepsake menus',
+    },
+  ],
+  dressCodeTitle: 'Vineyard Chic & Burnished Copper',
+  dressCodeSubtitle:
+    'Relaxed cocktail attire in warm terracotta, olive green, cream linen, champagne gold, or deep espresso brown.',
+  stayIntro:
+    'Complimentary valet is waiting beneath the stone archway, minutes from St. Helena’s sunlit vineyard inns.',
+  stayConciergeEmail: '',
+  stayBookingCode: 'TOQUE-2026',
+  hotels: [
+    {
+      id: 'toque-loc-1',
+      name: 'Alila Napa Valley Retreat',
+      distance: '4 min drive to Bistro Hall',
+      note: 'Vineyard-view terraces · Mention code TOQUE-2026 for family rate',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Alila+Napa+Valley+St+Helena,+CA',
+    },
+    {
+      id: 'toque-loc-2',
+      name: 'Harvest Inn St. Helena',
+      distance: '6 min scenic drive',
+      note: 'Redwood gardens & morning bakery basket included for guests',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Harvest+Inn+St+Helena,+CA',
+    },
+  ],
+  giftHeadline: 'Sharing a table with the people you love is the highest culinary honor.',
+  giftNote:
+    'Tap the copper-clasped menu below to reveal Chef Lucas’s Artisan Knife & Pop-Up Bistro Fund or simply bring your appetite and stories.',
+  giftRegistryLabel: 'Chef’s Knife Roll & Pop-Up Bistro Fund',
+  giftRegistryDetails: 'Chef’s Table Reference · CHEF-MOREAU-2026',
+};
+
+export const COPPER_TOQUE_TEMPLATE: InvitationTemplateDefinition = {
+  id: COPPER_TOQUE_TEMPLATE_ID,
+  category: 'graduation',
+  name: 'Copper Toque',
+  subtitle: 'Culinary Arts · Tasting Menu & Cloche',
+  description:
+    'A glowing copper pan flambés into a Michelin-plated scallop and golden chef’s toque crest framed by copper filigree and botanical herbs—paired with an interactive 3D lift-the-copper-cloche countdown, 3D tasting-course menu folio, and an unfoldable chef’s signature menu keepsake.',
+  collection: 'Graduation Collection',
+  aspectRatio: '9:16',
+  palette: COPPER_TOQUE_PALETTE,
+  openingVideoUrl: '/media/graduation/copper-toque-opening.mp4',
+  openingPosterUrl: '/media/graduation/copper-toque-poster.jpg',
+  finalBloomFrameUrl: '/media/graduation/copper-toque-final-frame.jpg',
+  defaultContent: COPPER_TOQUE_DEFAULT_CONTENT,
+};
+
+/* =====================================================================
+   7. GOLDEN WINGS — AVIATION / PILOT GRADUATION
+   ===================================================================== */
+export const GOLDEN_WINGS_TEMPLATE_ID = 'golden-wings-aviation';
+
+export const GOLDEN_WINGS_PALETTE = {
+  primaryBlush: '#183A63',
+  dustyRose: '#5CA6D9',
+  peach: '#E7F1F9',
+  champagneGold: '#C89632',
+  lightGold: '#F4F8FC',
+  ivory: '#F7FAFD',
+  warmCocoa: '#12263F',
+  deepRose: '#0F2745',
+} as const;
+
+export const GOLDEN_WINGS_DEFAULT_CONTENT: InvitationContent = {
+  language: 'en',
+  monogram: 'FLIGHT CLASS 2026',
+  introStanzaOne: 'Cleared for takeoff into blue horizons —',
+  introStanzaTwo: 'celebrate the wings ceremony & graduation of',
+  partnerOne: 'CAPT. ETHAN BROOKS',
+  partnerTwo: 'B.S. Aeronautical Science · Commercial Pilot',
+  weddingDate: 'Saturday, 6 June 2026',
+  weddingIsoDate: '2026-06-06T16:00:00+00:00',
+  weddingTime: '4:00 PM · Wings Pinning & Hangar Sunset Gala',
+  venueName: 'Skyline Heritage Hangar & Flight Deck',
+  venueLocation: 'Daytona Beach, Florida',
+  mapsUrl:
+    'https://www.google.com/maps/search/?api=1&query=Embry+Riddle+Aeronautical+University+Daytona+Beach,+FL',
+  additionalMessage:
+    'From first solo flight to multi-engine instrument mastery, come aboard as Ethan earns his Golden Pilot Wings and celebrates a lifetime in the skies.',
+  celebrationDetails: 'WINGS PINNING · FLIGHT DECK TOAST · SUNSET HANGAR DINNER',
+  rsvpDeadline: 'Confirm boarding pass by 15 May 2026',
+  rsvpEnabled: true,
+  maxGuestsPerRsvp: 6,
+  rsvpConfig: createGraduationRsvpConfig({
+    foodLabel: 'In-Flight Gala Entrée',
+    foodOptions: [
+      'Grilled Atlantic Mahi-Mahi & Citrus Beurre Blanc',
+      'Prime Ribeye Medallion & Truffle Potatoes',
+      'Wild Mushroom & Gruyère Ravioli (V)',
+      'Charred Hearts of Palm & Avocado Quinoa (Vegan)',
+    ],
+    drinkLabel: 'First-Class Cabin Beverage',
+    drinkOptions: [
+      'Chilled Vintage Flight Deck Champagne',
+      'Blue Sky Citrus & Ginger Spritz (Zero-Proof)',
+      'Reserve Coastal Cabernet / Chardonnay',
+      'Aviation Violet & Lemon Cocktail',
+    ],
+    customFields: [
+      {
+        id: 'flight-boarding-group',
+        label: 'Boarding Itinerary Selection',
+        type: 'choice',
+        scope: 'party',
+        options: [
+          'Full Flight: Wings Ceremony & Hangar Dinner',
+          'Sunset Hangar Reception Only',
+        ],
+      },
+    ],
+  }),
+  musicEnabled: true,
+  musicTitle: 'Blue Horizon Brass & Acoustic Ensemble',
+  musicUrl: '/media/audio/ambient-theme.mp3',
+  familiesLineOne: 'Cleared & Hosted by the Brooks Family',
+  familiesLineTwo: 'Honoring the earning of Commercial Multi-Engine Pilot Wings',
+  loveStory: [
+    {
+      id: 'wings-m1',
+      chapter: 'LOG 01',
+      year: '2022',
+      title: 'First Solo Flight & Runway 07L',
+      location: 'Flight Line Alpha',
+      story:
+        'Pushed the throttle forward alone for the very first time, climbed into the golden coastal sky, and landed with a grin that never faded.',
+    },
+    {
+      id: 'wings-m2',
+      chapter: 'LOG 02',
+      year: '2024',
+      title: 'Instrument & Cross-Country Ratings',
+      location: 'FL120 · Eastern Corridor',
+      story:
+        'Mastered night-sky navigation, glass-cockpit avionics, and precision ILS approaches through clouds and starlight.',
+    },
+    {
+      id: 'wings-m3',
+      chapter: 'LOG 03',
+      year: '2025',
+      title: 'Multi-Engine & Certified Flight Instructor',
+      location: 'Twin-Engine Hangar 04',
+      story:
+        'Logged over 500 command hours while mentoring new student pilots through their first takeoffs and checkrides.',
+    },
+    {
+      id: 'wings-m4',
+      chapter: 'LOG 04',
+      year: '2026',
+      title: 'Golden Pilot Wings & Airline Cadet Offer',
+      location: 'Skyline Heritage Hangar',
+      story:
+        'Cleared for the next altitude—receiving the Aeronautical Science degree and stepping onto the commercial flight deck.',
+    },
+  ],
+  welcomeEventTitle: 'Pre-Flight Boarding & Tarmac Aperitif',
+  welcomeEventVenue: 'Observation Tower Lounge',
+  welcomeEventDate: 'Saturday, 6 June 2026 · 3:15 PM',
+  welcomeEventNote: 'Custom boarding passes, aircraft photo backdrop & chilled welcome drinks',
+  timeline: [
+    {
+      id: 'wings-t1',
+      time: '3:30 PM',
+      title: 'Boarding & Pre-Flight Briefing',
+      subtitle: 'Guest check-in, vintage aircraft walkaround & tarmac portraits',
+    },
+    {
+      id: 'wings-t2',
+      time: '4:00 PM',
+      title: 'Take-Off Ceremony & Wings Pinning',
+      subtitle: 'Diploma conferral, Golden Wings pinning & cap toss on the apron',
+    },
+    {
+      id: 'wings-t3',
+      time: '6:00 PM',
+      title: 'In-Flight Celebration Dinner',
+      subtitle: 'Seated hangar dinner beneath open doors facing the sunset runway',
+    },
+    {
+      id: 'wings-t4',
+      time: '8:15 PM',
+      title: 'Final Approach · Toast & Dancing',
+      subtitle: 'Captain’s champagne toast, live band & farewell beneath runway lights',
+    },
+  ],
+  dressCodeTitle: 'Aviation Formal & Captain’s Gold',
+  dressCodeSubtitle:
+    'Cocktail dresses or tailored blazers in cockpit navy, sky blue, crisp cloud ivory, champagne gold, or sleek slate.',
+  stayIntro:
+    'Dedicated hangar apron parking is right beside Gate 4, with beachfront resort stays 10 minutes from the runway.',
+  stayConciergeEmail: '',
+  stayBookingCode: 'WINGS-2026',
+  hotels: [
+    {
+      id: 'wings-loc-1',
+      name: 'The Daytona Autograph Collection',
+      distance: '5 min drive to Heritage Hangar',
+      note: 'Sleek aviation-inspired suites · Mention code WINGS-2026 for family rate',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=The+Daytona+Hotel+Daytona+Beach,+FL',
+    },
+    {
+      id: 'wings-loc-2',
+      name: 'Heritage Hangar Gate 4 Parking',
+      distance: 'Steps from Boarding Lounge',
+      note: 'Complimentary VIP hangar guest parking with boarding code WINGS-2026',
+      mapsUrl: 'https://www.google.com/maps/search/?api=1&query=Daytona+Beach+International+Airport,+FL',
+    },
+  ],
+  giftHeadline: 'Every safe landing begins with the people cheering from the ground.',
+  giftNote:
+    'Tap the golden first-class boarding pass below to reveal Ethan’s Airline Type-Rating & Aviation Gear Fund or leave a wish for clear skies.',
+  giftRegistryLabel: 'Airline Type-Rating & Flight Bag Fund',
+  giftRegistryDetails: 'Boarding Pass Ref · CAPT-BROOKS-2026',
+};
+
+export const GOLDEN_WINGS_TEMPLATE: InvitationTemplateDefinition = {
+  id: GOLDEN_WINGS_TEMPLATE_ID,
+  category: 'graduation',
+  name: 'Golden Wings',
+  subtitle: 'Aviation · Pilot Wings & Flight Deck',
+  description:
+    'A captain’s hand advances cockpit throttles down a sunset runway as a jet ascends into clouds, transforming into golden pilot wings and a sky-blue flight itinerary crest—paired with an interactive 3D throttle & artificial-horizon countdown, 3D split-flap flight logbook milestones, and a first-class golden boarding pass keepsake.',
+  collection: 'Graduation Collection',
+  aspectRatio: '9:16',
+  palette: GOLDEN_WINGS_PALETTE,
+  openingVideoUrl: '/media/graduation/golden-wings-opening.mp4',
+  openingPosterUrl: '/media/graduation/golden-wings-poster.jpg',
+  finalBloomFrameUrl: '/media/graduation/golden-wings-final-frame.jpg',
+  defaultContent: GOLDEN_WINGS_DEFAULT_CONTENT,
+};
+
 export const GRADUATION_TEMPLATES: readonly InvitationTemplateDefinition[] = [
+  ELIXIR_CREST_TEMPLATE,
+  COPPER_TOQUE_TEMPLATE,
+  GOLDEN_WINGS_TEMPLATE,
   GOLDEN_TASSEL_TEMPLATE,
   CRIMSON_SEAL_TEMPLATE,
   WHITE_COAT_TEMPLATE,

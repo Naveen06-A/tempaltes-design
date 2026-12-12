@@ -15,7 +15,7 @@ import type {
   SupportedLanguage,
 } from './types/invitation';
 import {
-  GOLDEN_TASSEL_TEMPLATE_ID,
+  ELIXIR_CREST_TEMPLATE_ID,
   TEMPLATE_REGISTRY,
   getTemplateById,
 } from './templates/registry';
@@ -135,7 +135,7 @@ export default function App() {
   const initialSharedInvite = useMemo(() => readPublishedInviteFromUrl(), []);
 
   const [selectedTemplateId, setSelectedTemplateId] = useState<string>(
-    () => initialSharedInvite?.templateId ?? GOLDEN_TASSEL_TEMPLATE_ID,
+    () => initialSharedInvite?.templateId ?? ELIXIR_CREST_TEMPLATE_ID,
   );
   const [contentByTemplate, setContentByTemplate] = useState<ContentByTemplate>(
     () => {
