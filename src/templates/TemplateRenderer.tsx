@@ -21,6 +21,7 @@ import {
   DOVE_DISPATCH_TEMPLATE_ID,
   ELIXIR_CREST_TEMPLATE_ID,
   EMERALD_IRIS_TEMPLATE_ID,
+  FOREVER_EXPRESS_TEMPLATE_ID,
   GILDED_KEEPSAKE_TEMPLATE_ID,
   GOLDEN_MEADOW_TEMPLATE_ID,
   GOLDEN_TASSEL_TEMPLATE_ID,
@@ -34,6 +35,7 @@ import {
   MARQUEE_PREMIERE_TEMPLATE_ID,
   PETAL_ATELIER_TEMPLATE_ID,
   PIRATE_QUEST_TEMPLATE_ID,
+  PRISM_HOLO_TEMPLATE_ID,
   RETRO_MIXTAPE_TEMPLATE_ID,
   RIAD_ZELLIGE_TEMPLATE_ID,
   SAHARA_SOLSTICE_TEMPLATE_ID,
@@ -42,6 +44,7 @@ import {
   SUNSET_SOIREE_TEMPLATE_ID,
   UNICORN_KINGDOM_TEMPLATE_ID,
   VELVET_SOLITAIRE_TEMPLATE_ID,
+  VELVET_UNVEIL_TEMPLATE_ID,
   VOYAGE_OF_US_TEMPLATE_ID,
   WHITE_COAT_TEMPLATE_ID,
 } from './registry';
@@ -73,6 +76,9 @@ import { BarnyardJamboreeReveal } from './birthday/barnyard-jamboree/BarnyardJam
 import { SunsetSoireeReveal } from './birthday/sunset-soiree/SunsetSoireeReveal';
 import { GoldenMeadowReveal } from './engagement/golden-meadow/GoldenMeadowReveal';
 import { MarqueePremiereReveal } from './engagement/marquee-premiere/MarqueePremiereReveal';
+import { PrismHoloReveal } from './engagement/prism-holo/PrismHoloReveal';
+import { VelvetUnveilReveal } from './engagement/velvet-unveil/VelvetUnveilReveal';
+import { ForeverExpressReveal } from './engagement/forever-express/ForeverExpressReveal';
 import { VoyageOfUsReveal } from './anniversary/voyage-of-us/VoyageOfUsReveal';
 import { StainedHeartReveal } from './anniversary/stained-heart/StainedHeartReveal';
 import { GoldenTasselReveal } from './graduation/golden-tassel/GoldenTasselReveal';
@@ -111,6 +117,9 @@ import { BarnyardJamboreePreviewCard } from './birthday/barnyard-jamboree/Barnya
 import { SunsetSoireePreviewCard } from './birthday/sunset-soiree/SunsetSoireePreviewCard';
 import { GoldenMeadowPreviewCard } from './engagement/golden-meadow/GoldenMeadowPreviewCard';
 import { MarqueePremierePreviewCard } from './engagement/marquee-premiere/MarqueePremierePreviewCard';
+import { PrismHoloPreviewCard } from './engagement/prism-holo/PrismHoloPreviewCard';
+import { VelvetUnveilPreviewCard } from './engagement/velvet-unveil/VelvetUnveilPreviewCard';
+import { ForeverExpressPreviewCard } from './engagement/forever-express/ForeverExpressPreviewCard';
 import { VoyageOfUsPreviewCard } from './anniversary/voyage-of-us/VoyageOfUsPreviewCard';
 import { StainedHeartPreviewCard } from './anniversary/stained-heart/StainedHeartPreviewCard';
 import { GoldenTasselPreviewCard } from './graduation/golden-tassel/GoldenTasselPreviewCard';
@@ -206,6 +215,12 @@ export const TemplateRenderer: React.FC<TemplateRendererProps> = React.memo(({
       return <GoldenMeadowReveal key={template.id} {...sharedProps} />;
     case MARQUEE_PREMIERE_TEMPLATE_ID:
       return <MarqueePremiereReveal key={template.id} {...sharedProps} />;
+    case PRISM_HOLO_TEMPLATE_ID:
+      return <PrismHoloReveal key={template.id} {...sharedProps} />;
+    case VELVET_UNVEIL_TEMPLATE_ID:
+      return <VelvetUnveilReveal key={template.id} {...sharedProps} />;
+    case FOREVER_EXPRESS_TEMPLATE_ID:
+      return <ForeverExpressReveal key={template.id} {...sharedProps} />;
     case LANTERN_LOTUS_TEMPLATE_ID:
       return <LanternLotusReveal key={template.id} {...sharedProps} />;
     case SAHARA_SOLSTICE_TEMPLATE_ID:
@@ -303,6 +318,12 @@ export const TemplatePreviewCard: React.FC<TemplatePreviewCardProps> = React.mem
       return <GoldenMeadowPreviewCard {...props} />;
     case MARQUEE_PREMIERE_TEMPLATE_ID:
       return <MarqueePremierePreviewCard {...props} />;
+    case PRISM_HOLO_TEMPLATE_ID:
+      return <PrismHoloPreviewCard {...props} />;
+    case VELVET_UNVEIL_TEMPLATE_ID:
+      return <VelvetUnveilPreviewCard {...props} />;
+    case FOREVER_EXPRESS_TEMPLATE_ID:
+      return <ForeverExpressPreviewCard {...props} />;
     case LANTERN_LOTUS_TEMPLATE_ID:
       return <LanternLotusPreviewCard {...props} />;
     case SAHARA_SOLSTICE_TEMPLATE_ID:

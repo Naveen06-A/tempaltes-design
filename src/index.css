@@ -1203,7 +1203,12 @@
 .live-edit-preview-mode .animate-cocktail-fizz-rise,
 .live-edit-preview-mode .animate-ring-glint-3d,
 .live-edit-preview-mode .animate-marquee-bulb-pulse,
-.live-edit-preview-mode .animate-filmstrip-glide {
+.live-edit-preview-mode .animate-filmstrip-glide,
+.live-edit-preview-mode .animate-holo-ring-orbit,
+.live-edit-preview-mode .animate-holo-scan-beam,
+.live-edit-preview-mode .animate-zipper-glint,
+.live-edit-preview-mode .animate-lantern-sway-3d,
+.live-edit-preview-mode .animate-steam-drift {
   animation-play-state: paused !important;
 }
 
@@ -1994,6 +1999,110 @@
   will-change: transform, opacity;
 }
 
+/* ================================================================
+   NEW ENGAGEMENT 3D SUITE ANIMATIONS
+   Prism Holo · Velvet Unveil · Forever Express
+   ================================================================ */
+@keyframes holoRingOrbit3D {
+  0% {
+    transform: perspective(900px) rotateX(68deg) rotateZ(0deg);
+  }
+  100% {
+    transform: perspective(900px) rotateX(68deg) rotateZ(360deg);
+  }
+}
+
+@keyframes holoScanBeam3D {
+  0% {
+    transform: translate3d(0, -100%, 0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.72;
+  }
+  80% {
+    opacity: 0.55;
+  }
+  100% {
+    transform: translate3d(0, 240%, 0);
+    opacity: 0;
+  }
+}
+
+@keyframes brassZipperGlint {
+  0% {
+    transform: translateX(-140%) skewX(-20deg);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.65;
+  }
+  70% {
+    opacity: 0.5;
+  }
+  100% {
+    transform: translateX(240%) skewX(-20deg);
+    opacity: 0;
+  }
+}
+
+@keyframes lanternSway3D {
+  0%,
+  100% {
+    transform: perspective(900px) rotateZ(-4deg) rotateY(-6deg);
+  }
+  50% {
+    transform: perspective(900px) rotateZ(4deg) rotateY(6deg);
+  }
+}
+
+@keyframes orientSteamDrift {
+  0% {
+    transform: translate3d(-12px, 12px, 0) scale(0.85);
+    opacity: 0;
+  }
+  28% {
+    opacity: 0.48;
+  }
+  72% {
+    transform: translate3d(18px, -28px, 0) scale(1.16);
+    opacity: 0.24;
+  }
+  100% {
+    transform: translate3d(34px, -56px, 0) scale(1.3);
+    opacity: 0;
+  }
+}
+
+.animate-holo-ring-orbit {
+  animation: holoRingOrbit3D 11s linear infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-holo-scan-beam {
+  animation: holoScanBeam3D 4.6s cubic-bezier(0.22, 1, 0.36, 1) infinite;
+  will-change: transform, opacity;
+}
+
+.animate-zipper-glint {
+  animation: brassZipperGlint 5.4s cubic-bezier(0.22, 1, 0.36, 1) 0.6s infinite;
+  will-change: transform, opacity;
+}
+
+.animate-lantern-sway-3d {
+  animation: lanternSway3D 5.2s ease-in-out infinite;
+  transform-origin: top center;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-steam-drift {
+  animation: orientSteamDrift var(--steam-duration, 6.2s) ease-out infinite;
+  animation-delay: var(--steam-delay, 0s);
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-origami-bloom-in,
   .animate-gilded-folio-in,
@@ -2055,6 +2164,11 @@
   .animate-ring-glint-3d,
   .animate-marquee-bulb-pulse,
   .animate-filmstrip-glide,
+  .animate-holo-ring-orbit,
+  .animate-holo-scan-beam,
+  .animate-zipper-glint,
+  .animate-lantern-sway-3d,
+  .animate-steam-drift,
   .animate-water-ripple-ring,
   .animate-aqua-bubble,
   .animate-orb-buoyant,
