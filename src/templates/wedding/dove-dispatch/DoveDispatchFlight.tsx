@@ -20,6 +20,7 @@ import {
   SoaringDoveCrest,
 } from './DoveDispatchArtwork';
 import { DoveDispatchChapters } from './DoveDispatchChapters';
+import { useVideoFrameSync } from '../../../hooks/useZeroLagOpening';
 
 interface DoveDispatchFlightProps {
   template: InvitationTemplateDefinition;
@@ -263,18 +264,17 @@ export const DoveDispatchFlight: React.FC<DoveDispatchFlightProps> = ({
     syncOpeningPlaybackRate(video);
   }, [syncOpeningPlaybackRate]);
 
-  const handleVideoTimeUpdate = useCallback(() => {
-    const video = videoRef.current;
-    if (!video || hasEndedRef.current || awaitingTapToOpen) return;
-    const duration = video.duration;
-    if (Number.isFinite(duration) && duration > 1) {
-      const effectiveRemaining =
-        (duration - video.currentTime) / (video.playbackRate || 1);
-      if (effectiveRemaining <= 0.16) {
-        beginSeamlessReveal();
-      }
-    }
-  }, [awaitingTapToOpen, beginSeamlessReveal]);
+  useVideoFrameSync({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    videoRef,
+    active:
+      !skipOpening &&
+      !prefersReducedMotion &&
+      phase === 'opening' &&
+      !awaitingTapToOpen,
+    onHandoff: beginSeamlessReveal,
+    crossfadeLeadSeconds: 0.14,
+  });
 
   const handleVideoEnded = useCallback(() => {
     beginSeamlessReveal();
@@ -465,6 +465,7 @@ export const DoveDispatchFlight: React.FC<DoveDispatchFlightProps> = ({
       {/* Vertical-only Scrollable Invitation Wrapper */}
       <div
         ref={scrollContainerRef}
+        data-invitation-scroll="true"
         onClick={handleContainerClick}
         className={`relative h-full w-full max-w-full overflow-x-hidden overscroll-x-none touch-pan-y ${
           isBloomExpanded ? 'animate-bloom-burst' : ''
@@ -503,25 +504,15 @@ export const DoveDispatchFlight: React.FC<DoveDispatchFlightProps> = ({
             />
           </div>
 
-          {/* LAYER 1: Full-Height Botanical Invitation Card Pixel-Aligned to the Video Stage (ZERO bottom seal showing) */}
-          <motion.div
-            className="full-screen-feathered-stage absolute inset-y-0 left-1/2 w-full -translate-x-1/2 lg:max-w-[min(100vw,calc(100dvh*0.62))]"
-            initial={false}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 1, scale: 1 }
-                : showCoverTypography
-                  ? { opacity: 1, scale: 1 }
-                  : { opacity: 0.98, scale: 0.985 }
-            }
-            transition={{ duration: 0.44, ease: EASE_DOVE }}
-          >
+          {/* LAYER 1: Full-Height Botanical Invitation Card Pixel-Aligned to the Video Stage (ZERO scale shift) */}
+          <div className="full-screen-feathered-stage absolute inset-y-0 left-1/2 w-full -translate-x-1/2 lg:max-w-[min(100vw,calc(100dvh*0.62))]">
             {!finalFrameFailed ? (
               <img
                 src={template.finalBloomFrameUrl}
                 alt="Full gilded white-blossom and olive-leaf wedding invitation card"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                style={{ transform: 'translateZ(0)' }}
                 referrerPolicy="no-referrer"
                 onError={() => setFinalFrameFailed(true)}
                 className="h-full w-full object-cover object-center"
@@ -535,21 +526,21 @@ export const DoveDispatchFlight: React.FC<DoveDispatchFlightProps> = ({
                 }}
               />
             )}
-          </motion.div>
+          </div>
 
-          {/* LAYER 2: Opening Soaring White Dove & Marble Pedestal Video */}
+          {/* LAYER 2: Opening Soaring White Dove & Marble Pedestal Video (Pure Opacity Crossfade) */}
           {!skipOpening && !prefersReducedMotion && phase !== 'invitation' && (
             <motion.div
               className="full-screen-feathered-stage absolute inset-y-0 left-1/2 z-10 w-full -translate-x-1/2 lg:max-w-[min(100vw,calc(100dvh*0.62))]"
-              initial={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 1 }}
               animate={{
                 opacity: phase === 'opening' ? 1 : 0,
-                scale: phase === 'opening' ? 1 : 1.025,
               }}
               transition={{ duration: 0.42, ease: EASE_DOVE }}
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
-                willChange: 'opacity, transform',
+                willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
             >
               <video
@@ -567,7 +558,6 @@ export const DoveDispatchFlight: React.FC<DoveDispatchFlightProps> = ({
                   }
                   armSafetyCap();
                 }}
-                onTimeUpdate={handleVideoTimeUpdate}
                 onEnded={handleVideoEnded}
                 onError={handleVideoError}
                 className="h-full w-full object-cover object-center"
@@ -652,6 +642,7 @@ export const DoveDispatchFlight: React.FC<DoveDispatchFlightProps> = ({
             <div className="origami-3d-stage pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 pt-[max(3.4rem,env(safe-area-inset-top))] pb-[max(4.2rem,env(safe-area-inset-bottom))]">
               <article
                 key={`dove-cover-${replayKey}`}
+                data-edit-section="cover"
                 aria-label="Wedding Invitation Cover"
                 className="animate-dove-rise-in origami-preserve-3d pointer-events-auto relative flex max-h-[70dvh] w-full max-w-[min(78vw,340px)] flex-col items-center justify-center px-4 py-6 text-center"
               >

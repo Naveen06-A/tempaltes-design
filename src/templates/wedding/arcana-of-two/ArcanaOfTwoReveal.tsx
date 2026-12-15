@@ -9,6 +9,7 @@ import type {
   SupportedLanguage,
 } from '../../../types/invitation';
 import { buildMapsUrl } from '../../registry';
+import { useZeroLagOpening } from '../../../hooks/useZeroLagOpening';
 import { ArcanaOfTwoChapters } from './ArcanaOfTwoChapters';
 
 interface ArcanaOfTwoRevealProps {
@@ -46,120 +47,37 @@ export const ArcanaOfTwoReveal: React.FC<ArcanaOfTwoRevealProps> = ({
   onPhaseChange,
   topLeftSlot,
 }) => {
-  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
-  const [phase, setPhase] = useState<OpeningPhase>(
-    skipOpening ? 'invitation' : 'opening',
-  );
-  const [hasStarted, setHasStarted] = useState(skipOpening);
-  const [isPlaying, setIsPlaying] = useState(false);
-  const [videoDuration, setVideoDuration] = useState(10);
   const [isMusicPlaying, setIsMusicPlaying] = useState(false);
   const [isPastCover, setIsPastCover] = useState(false);
 
-  const videoRef = useRef<HTMLVideoElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
-  const handoffTriggeredRef = useRef(false);
-  const handoffTimerRef = useRef<number | null>(null);
+
+  const {
+    videoRef,
+    phase,
+    hasStarted,
+    isPlaying,
+    prefersReducedMotion,
+    showCoverTypography,
+    showChapters,
+    handleStartOpening,
+    beginSeamlessReveal,
+  } = useZeroLagOpening({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    replayKey,
+    skipOpening,
+    onPhaseChange,
+    crossfadeLeadSeconds: 0.14,
+    crossfadeDurationMs: 420,
+  });
 
   useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const sync = () => {
-      setPrefersReducedMotion(mq.matches);
-      if (mq.matches) {
-        handoffTriggeredRef.current = true;
-        setPhase('invitation');
-        setHasStarted(true);
-      }
-    };
-    sync();
-    mq.addEventListener('change', sync);
-    return () => mq.removeEventListener('change', sync);
-  }, []);
-
-  useEffect(() => {
-    onPhaseChange?.(phase);
-  }, [phase, onPhaseChange]);
-
-  useEffect(() => {
-    if (skipOpening || prefersReducedMotion) {
-      if (handoffTimerRef.current) window.clearTimeout(handoffTimerRef.current);
-      handoffTriggeredRef.current = true;
-      setPhase('invitation');
-      setHasStarted(true);
-      setIsPlaying(false);
-    }
-  }, [skipOpening, prefersReducedMotion]);
-
-  useEffect(() => {
-    if (skipOpening || prefersReducedMotion) return;
-    if (handoffTimerRef.current) window.clearTimeout(handoffTimerRef.current);
-    handoffTriggeredRef.current = false;
-    setPhase('opening');
-    setHasStarted(false);
-    setIsPlaying(false);
     setIsPastCover(false);
     if (scrollContainerRef.current) {
       scrollContainerRef.current.scrollTop = 0;
     }
-    const video = videoRef.current;
-    if (video) {
-      video.pause();
-      try {
-        video.currentTime = 0;
-      } catch {
-        // Ignore seek before metadata ready
-      }
-    }
-    return () => {
-      if (handoffTimerRef.current) window.clearTimeout(handoffTimerRef.current);
-    };
-  }, [replayKey, skipOpening, prefersReducedMotion]);
-
-  const beginSeamlessReveal = useCallback(() => {
-    if (handoffTriggeredRef.current) return;
-    handoffTriggeredRef.current = true;
-    setPhase('transitioning');
-    handoffTimerRef.current = window.setTimeout(() => {
-      setPhase('invitation');
-      setIsPlaying(false);
-    }, 460);
-  }, []);
-
-  const handleStartOpening = useCallback(() => {
-    if (hasStarted || phase !== 'opening') return;
-    setHasStarted(true);
-    const video = videoRef.current;
-    if (!video) {
-      beginSeamlessReveal();
-      return;
-    }
-    video.muted = false;
-    video
-      .play()
-      .then(() => {
-        setIsPlaying(true);
-      })
-      .catch(() => {
-        video.muted = true;
-        video
-          .play()
-          .then(() => setIsPlaying(true))
-          .catch(() => beginSeamlessReveal());
-      });
-  }, [hasStarted, phase, beginSeamlessReveal]);
-
-  const handleTimeUpdate = () => {
-    const video = videoRef.current;
-    if (!video || handoffTriggeredRef.current) return;
-    const duration =
-      Number.isFinite(video.duration) && video.duration > 1
-        ? video.duration
-        : videoDuration;
-    if (duration - video.currentTime <= 0.22) {
-      beginSeamlessReveal();
-    }
-  };
+  }, [replayKey, skipOpening]);
 
   const toggleMusic = useCallback(() => {
     const audio = audioRef.current;
@@ -201,10 +119,6 @@ export const ArcanaOfTwoReveal: React.FC<ArcanaOfTwoRevealProps> = ({
     content.venueLocation,
     content.mapsUrl,
   );
-
-  const showCoverTypography =
-    phase === 'transitioning' || phase === 'invitation';
-  const showChapters = phase === 'invitation';
 
   return (
     <div className="relative h-[100dvh] w-full overflow-hidden bg-[#190B1F]">
@@ -270,7 +184,8 @@ export const ArcanaOfTwoReveal: React.FC<ArcanaOfTwoRevealProps> = ({
               src={template.finalBloomFrameUrl}
               alt="Gilded plum-velvet and ivory tarot wedding invitation frame"
               loading="eager"
-              decoding="async"
+              decoding="sync"
+              style={{ transform: 'translateZ(0)' }}
               className="h-full w-full object-cover object-center"
             />
           </div>
@@ -290,10 +205,11 @@ export const ArcanaOfTwoReveal: React.FC<ArcanaOfTwoRevealProps> = ({
               aria-label="Tap anywhere to open the Arcana of Two wedding invitation"
               initial={{ opacity: 1 }}
               animate={{ opacity: phase === 'opening' ? 1 : 0 }}
-              transition={{ duration: 0.46, ease: EASE_TAROT }}
+              transition={{ duration: 0.42, ease: EASE_TAROT }}
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
                 willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
               className="full-screen-feathered-stage absolute inset-y-0 left-1/2 z-10 w-full -translate-x-1/2 cursor-pointer lg:max-w-[min(100vw,calc(100dvh*0.62))]"
             >
@@ -304,11 +220,6 @@ export const ArcanaOfTwoReveal: React.FC<ArcanaOfTwoRevealProps> = ({
                 poster={template.openingPosterUrl}
                 playsInline
                 preload="auto"
-                onLoadedMetadata={(e) => {
-                  const dur = e.currentTarget.duration;
-                  if (Number.isFinite(dur) && dur > 1) setVideoDuration(dur);
-                }}
-                onTimeUpdate={handleTimeUpdate}
                 onEnded={beginSeamlessReveal}
                 className="h-full w-full object-cover object-center"
               />

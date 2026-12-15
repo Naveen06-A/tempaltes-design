@@ -132,7 +132,7 @@ export function useZeroLagOpening({
       if (!video || handoffTriggeredRef.current) return;
       const duration = video.duration;
       if (Number.isFinite(duration) && duration > 0.5) {
-        const remaining = duration - video.currentTime;
+        const remaining = (duration - video.currentTime) / (video.playbackRate || 1);
         if (remaining <= crossfadeLeadSeconds || video.ended) {
           beginSeamlessReveal();
           return;
@@ -183,3 +183,71 @@ export function useZeroLagOpening({
     beginSeamlessReveal,
   };
 }
+
+interface UseVideoFrameSyncOptions {
+  finalFrameUrl: string;
+  videoRef: React.RefObject<HTMLVideoElement | null>;
+  active: boolean;
+  onHandoff: () => void;
+  onFrame?: (video: HTMLVideoElement, remainingSeconds: number, progress: number) => void;
+  crossfadeLeadSeconds?: number;
+}
+
+/**
+ * Lightweight GPU pre-decoder + 60fps requestAnimationFrame video end monitor
+ * for templates that manage custom playbackRate, audio, or interactive cover tilt.
+ */
+export function useVideoFrameSync({
+  finalFrameUrl,
+  videoRef,
+  active,
+  onHandoff,
+  onFrame,
+  crossfadeLeadSeconds = 0.14,
+}: UseVideoFrameSyncOptions) {
+  const onFrameRef = useRef(onFrame);
+  onFrameRef.current = onFrame;
+
+  useEffect(() => {
+    if (!finalFrameUrl) return;
+    const img = new Image();
+    img.decoding = 'async';
+    img.src = finalFrameUrl;
+    if (typeof img.decode === 'function') {
+      img.decode().catch(() => {
+        // Ignore eager decode rejection on unsupported browsers
+      });
+    }
+  }, [finalFrameUrl]);
+
+  useEffect(() => {
+    if (!active) return;
+    let rafId: number | null = null;
+    let triggered = false;
+
+    const tick = () => {
+      if (triggered) return;
+      const video = videoRef.current;
+      if (video && Number.isFinite(video.duration) && video.duration > 0.5) {
+        const remaining =
+          (video.duration - video.currentTime) / (video.playbackRate || 1);
+        const progress = video.currentTime / video.duration;
+        onFrameRef.current?.(video, remaining, progress);
+        if (remaining <= crossfadeLeadSeconds || video.ended) {
+          triggered = true;
+          onHandoff();
+          return;
+        }
+      }
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    rafId = window.requestAnimationFrame(tick);
+    return () => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+      }
+    };
+  }, [active, videoRef, onHandoff, crossfadeLeadSeconds]);
+}
+

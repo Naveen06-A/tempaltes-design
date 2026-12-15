@@ -169,13 +169,15 @@ const MarbleSteleCounter: React.FC<{ value: number; label: string }> = ({
  */
 const MarbleTabletSection: React.FC<{
   id?: string;
+  editSection?: string;
   children: React.ReactNode;
   className?: string;
-}> = ({ id, children, className = '' }) => {
+}> = ({ id, editSection, children, className = '' }) => {
   const prefersReducedMotion = useReducedMotion();
   return (
     <motion.section
       id={id}
+      data-edit-section={editSection}
       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.14 }}
@@ -350,6 +352,7 @@ export const DoveDispatchChapters: React.FC<DoveDispatchChaptersProps> = ({
            ============================================================ */}
         <MarbleTabletSection
           id="chapter-countdown"
+          editSection="countdown"
           className="relative rounded-[22px] border border-[#D8C5A0] bg-gradient-to-b from-[#FFFDF9] to-[#F7F1E4] px-5 py-8 text-center shadow-[0_16px_40px_rgba(74,58,28,0.09)]"
         >
           {/* Classical horizon sundial arc motif */}
@@ -430,6 +433,7 @@ export const DoveDispatchChapters: React.FC<DoveDispatchChaptersProps> = ({
         {activeDispatch && (
           <MarbleTabletSection
             id="chapter-story"
+            editSection="story"
             className="relative rounded-[22px] border border-[#D8C5A0] bg-gradient-to-b from-[#FFFDF9] to-[#F7F1E4] px-5 py-8 shadow-[0_16px_40px_rgba(74,58,28,0.09)]"
           >
             <div className="text-center">
@@ -541,6 +545,7 @@ export const DoveDispatchChapters: React.FC<DoveDispatchChaptersProps> = ({
            ============================================================ */}
         <MarbleTabletSection
           id="chapter-welcome"
+          editSection="welcome"
           className="relative rounded-[22px] border border-[#D8C5A0] bg-gradient-to-b from-[#FFFDF9] to-[#F7F1E4] px-5 py-8 text-center shadow-[0_16px_40px_rgba(74,58,28,0.09)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#4A6648] uppercase">
@@ -575,6 +580,7 @@ export const DoveDispatchChapters: React.FC<DoveDispatchChaptersProps> = ({
            ============================================================ */}
         <MarbleTabletSection
           id="chapter-timeline"
+          editSection="timeline"
           className="relative rounded-[22px] border border-[#D8C5A0] bg-gradient-to-b from-[#FFFDF9] to-[#F7F1E4] px-5 py-8 shadow-[0_16px_40px_rgba(74,58,28,0.09)]"
         >
           <div className="text-center">
@@ -651,6 +657,7 @@ export const DoveDispatchChapters: React.FC<DoveDispatchChaptersProps> = ({
            ============================================================ */}
         <MarbleTabletSection
           id="chapter-attire"
+          editSection="attire"
           className="relative rounded-[22px] border border-[#D8C5A0] bg-gradient-to-b from-[#FFFDF9] to-[#F7F1E4] px-5 py-8 text-center shadow-[0_16px_40px_rgba(74,58,28,0.09)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#4A6648] uppercase">
@@ -720,6 +727,7 @@ export const DoveDispatchChapters: React.FC<DoveDispatchChaptersProps> = ({
            ============================================================ */}
         <MarbleTabletSection
           id="chapter-stay"
+          editSection="stay"
           className="relative rounded-[22px] border border-[#D8C5A0] bg-gradient-to-b from-[#FFFDF9] to-[#F7F1E4] px-5 py-8 text-center shadow-[0_16px_40px_rgba(74,58,28,0.09)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#4A6648] uppercase">
@@ -780,6 +788,7 @@ export const DoveDispatchChapters: React.FC<DoveDispatchChaptersProps> = ({
            ============================================================ */}
         <MarbleTabletSection
           id="chapter-gift"
+          editSection="gift"
           className="relative rounded-[22px] border border-[#D8C5A0] bg-gradient-to-b from-[#FFFDF9] to-[#F7F1E4] px-5 py-8 text-center shadow-[0_16px_40px_rgba(74,58,28,0.09)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#4A6648] uppercase">
@@ -970,6 +979,7 @@ export const DoveDispatchChapters: React.FC<DoveDispatchChaptersProps> = ({
         {content.rsvpEnabled && (
           <MarbleTabletSection
             id="chapter-rsvp"
+            editSection="rsvp"
             className="relative rounded-[22px] border border-[#D8C5A0] bg-gradient-to-b from-[#FFFDF9] to-[#F7F1E4] px-5 py-8 shadow-[0_16px_40px_rgba(74,58,28,0.09)]"
           >
             <div className="text-center">

@@ -20,6 +20,7 @@ import {
   EstateIronDivider,
 } from './ChateauGatesArtwork';
 import { ChateauGatesChapters } from './ChateauGatesChapters';
+import { useVideoFrameSync } from '../../../hooks/useZeroLagOpening';
 
 interface ChateauGatesRevealProps {
   template: InvitationTemplateDefinition;
@@ -220,15 +221,17 @@ export const ChateauGatesReveal: React.FC<ChateauGatesRevealProps> = ({
     return () => clearTimers();
   }, [replayKey, skipOpening, prefersReducedMotion, clearTimers]);
 
-  const handleVideoTimeUpdate = useCallback(() => {
-    const video = videoRef.current;
-    if (!video || hasEndedRef.current || awaitingTapToOpen) return;
-    if (Number.isFinite(video.duration) && video.duration > 1) {
-      const remaining =
-        (video.duration - video.currentTime) / (video.playbackRate || 1);
-      if (remaining <= 0.14) beginSeamlessReveal();
-    }
-  }, [awaitingTapToOpen, beginSeamlessReveal]);
+  useVideoFrameSync({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    videoRef,
+    active:
+      !skipOpening &&
+      !prefersReducedMotion &&
+      phase === 'opening' &&
+      !awaitingTapToOpen,
+    onHandoff: beginSeamlessReveal,
+    crossfadeLeadSeconds: 0.14,
+  });
 
   const handleToggleSound = useCallback(() => {
     const next = !soundOn;
@@ -403,7 +406,8 @@ export const ChateauGatesReveal: React.FC<ChateauGatesRevealProps> = ({
                 src={template.finalBloomFrameUrl}
                 alt="Embossed ivory wedding invitation card adorned with white lilies and soft celadon scrollwork"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                style={{ transform: 'translateZ(0)' }}
                 referrerPolicy="no-referrer"
                 onError={() => setFinalFrameFailed(true)}
                 className="h-full w-full object-cover object-center"
@@ -423,6 +427,7 @@ export const ChateauGatesReveal: React.FC<ChateauGatesRevealProps> = ({
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
                 willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
             >
               <video
@@ -440,7 +445,6 @@ export const ChateauGatesReveal: React.FC<ChateauGatesRevealProps> = ({
                   if (videoRef.current) syncOpeningPlaybackRate(videoRef.current);
                   armSafetyCap();
                 }}
-                onTimeUpdate={handleVideoTimeUpdate}
                 onEnded={beginSeamlessReveal}
                 onError={beginSeamlessReveal}
                 className="h-full w-full object-cover object-center"

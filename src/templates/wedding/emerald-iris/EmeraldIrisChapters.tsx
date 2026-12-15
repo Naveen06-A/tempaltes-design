@@ -199,15 +199,16 @@ const APERTURE_SPARKS = [
  */
 const ImperialSalonCard: React.FC<{
   id?: string;
+  editSection?: string;
   surface: 'emerald' | 'porcelain';
   children: React.ReactNode;
   className?: string;
-}> = ({ id, surface, children, className = '' }) => {
+}> = ({ id, editSection, surface, children, className = '' }) => {
   const prefersReducedMotion = useReducedMotion();
   const isEmerald = surface === 'emerald';
 
   return (
-    <div id={id} className="scroll-mt-14">
+    <div id={id} data-edit-section={editSection} className="scroll-mt-14">
       <motion.section
         initial={
           prefersReducedMotion
@@ -602,7 +603,7 @@ export const EmeraldIrisChapters: React.FC<EmeraldIrisChaptersProps> = ({
         {/* ============================================================
             CHAPTER 1: GILDED ASTROLABE CHRONOMETER COUNTDOWN (EMERALD)
            ============================================================ */}
-        <ImperialSalonCard id="chapter-countdown" surface="emerald" className="text-center">
+        <ImperialSalonCard id="chapter-countdown" editSection="countdown" surface="emerald" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.24em] text-[#E4C476] uppercase">
             Celestial Countdown
           </p>
@@ -770,7 +771,7 @@ export const EmeraldIrisChapters: React.FC<EmeraldIrisChaptersProps> = ({
         {/* ============================================================
             CHAPTER 3: OUR STORY — INTERACTIVE ROTATING IRIS COMPASS DIAL
            ============================================================ */}
-        <ImperialSalonCard id="chapter-story" surface="emerald" className="text-center">
+        <ImperialSalonCard id="chapter-story" editSection="story" surface="emerald" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.24em] text-[#E4C476] uppercase">
             Three Turning Points
           </p>
@@ -897,7 +898,7 @@ export const EmeraldIrisChapters: React.FC<EmeraldIrisChaptersProps> = ({
         {/* ============================================================
             CHAPTER 4: WELCOME SOIRÉE — FLORENTINE MARBLE CLOISTER (PORCELAIN)
            ============================================================ */}
-        <ImperialSalonCard id="chapter-welcome" surface="porcelain" className="text-center">
+        <ImperialSalonCard id="chapter-welcome" editSection="welcome" surface="porcelain" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9A7428] uppercase">
             The Evening Before
           </p>
@@ -928,7 +929,7 @@ export const EmeraldIrisChapters: React.FC<EmeraldIrisChaptersProps> = ({
         {/* ============================================================
             CHAPTER 5: WEDDING DAY SUNDIAL SCHEDULE (EMERALD)
            ============================================================ */}
-        <ImperialSalonCard id="chapter-timeline" surface="emerald" className="text-center">
+        <ImperialSalonCard id="chapter-timeline" editSection="timeline" surface="emerald" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.24em] text-[#E4C476] uppercase">
             Order of the Celebration
           </p>
@@ -1002,7 +1003,7 @@ export const EmeraldIrisChapters: React.FC<EmeraldIrisChaptersProps> = ({
         {/* ============================================================
             CHAPTER 6: ATTIRE — JEWELER'S FACETED BROOCH PALETTE (PORCELAIN)
            ============================================================ */}
-        <ImperialSalonCard id="chapter-dresscode" surface="porcelain" className="text-center">
+        <ImperialSalonCard id="chapter-dresscode" editSection="attire" surface="porcelain" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9A7428] uppercase">
             Evening Wardrobe
           </p>
@@ -1083,7 +1084,7 @@ export const EmeraldIrisChapters: React.FC<EmeraldIrisChaptersProps> = ({
             CHAPTER 7: WHERE TO STAY — FLORENCE PALAZZO ESTATES (EMERALD)
             (Strictly NO Guest Block Code section)
            ============================================================ */}
-        <ImperialSalonCard id="chapter-stay" surface="emerald" className="text-center">
+        <ImperialSalonCard id="chapter-stay" editSection="stay" surface="emerald" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.24em] text-[#E4C476] uppercase">
             Florentine Residences
           </p>
@@ -1142,7 +1143,7 @@ export const EmeraldIrisChapters: React.FC<EmeraldIrisChaptersProps> = ({
             CHAPTER 8: SIGNATURE UNIQUE WEDDING GIFT
             8-BLADE MECHANICAL EMERALD VELVET & GOLD IRIS APERTURE VAULT
            ============================================================ */}
-        <ImperialSalonCard id="chapter-gift" surface="porcelain" className="text-center">
+        <ImperialSalonCard id="chapter-gift" editSection="gift" surface="porcelain" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9A7428] uppercase">
             A Token of Love
           </p>
@@ -1424,7 +1425,7 @@ export const EmeraldIrisChapters: React.FC<EmeraldIrisChaptersProps> = ({
         {/* ============================================================
             CHAPTER 9: EMERALD VELVET CONCIERGE RSVP SALON
            ============================================================ */}
-        <ImperialSalonCard id="chapter-rsvp" surface="emerald" className="text-center">
+        <ImperialSalonCard id="chapter-rsvp" editSection="rsvp" surface="emerald" className="text-center">
           <div className="mx-auto flex justify-center">
             <ImperialFiligreeCrest className="h-12 w-12" />
           </div>

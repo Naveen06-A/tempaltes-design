@@ -124,15 +124,17 @@ function computeCountdown(isoDate: string): CountdownState {
  */
 const OrigamiFolioSection: React.FC<{
   id?: string;
+  editSection?: string;
   children: React.ReactNode;
   className?: string;
-}> = ({ id, children, className = '' }) => {
+}> = ({ id, editSection, children, className = '' }) => {
   const prefersReducedMotion = useReducedMotion();
 
   return (
     <div style={{ perspective: 1150 }} className="w-full">
       <motion.section
         id={id}
+        data-edit-section={editSection}
         initial={
           prefersReducedMotion
             ? { opacity: 1 }
@@ -594,6 +596,7 @@ export const PetalAtelierChapters: React.FC<PetalAtelierChaptersProps> = ({
            ============================================================ */}
         <OrigamiFolioSection
           id="chapter-countdown"
+          editSection="countdown"
           className="relative overflow-hidden rounded-[26px] border border-[#C7A56B]/55 bg-[#FCF8F3]/95 px-5 py-8 text-center shadow-[0_14px_34px_rgba(107,81,71,0.08)]"
         >
           <CornerBlossomCluster
@@ -663,6 +666,7 @@ export const PetalAtelierChapters: React.FC<PetalAtelierChaptersProps> = ({
         {activeStory && (
           <OrigamiFolioSection
             id="chapter-story"
+            editSection="story"
             className="relative overflow-hidden rounded-[26px] border border-[#C7A56B]/55 bg-[#FAF4EB] px-5 py-7 text-center shadow-[0_14px_34px_rgba(107,81,71,0.08)]"
           >
             <p className="font-ui text-[10px] font-medium tracking-[0.2em] text-[#9E7840] uppercase">
@@ -818,6 +822,7 @@ export const PetalAtelierChapters: React.FC<PetalAtelierChaptersProps> = ({
            ============================================================ */}
         <OrigamiFolioSection
           id="chapter-details"
+          editSection="welcome"
           className="relative overflow-hidden rounded-[26px] border border-[#C7A56B]/60 bg-[#FCF8F3] px-5 py-7 text-center shadow-[0_14px_34px_rgba(107,81,71,0.09)]"
         >
           {/* Woven artisanal stationery gold pinstripes */}
@@ -928,6 +933,7 @@ export const PetalAtelierChapters: React.FC<PetalAtelierChaptersProps> = ({
            ============================================================ */}
         <OrigamiFolioSection
           id="chapter-celebrations"
+          editSection="timeline"
           className="relative overflow-hidden rounded-[26px] border border-[#C7A56B]/55 bg-[#FCF8F3]/95 px-5 py-7 text-center shadow-[0_14px_34px_rgba(107,81,71,0.08)]"
         >
           <h2 className="font-script text-[2.25rem] leading-tight text-[#8C4F50]">
@@ -1060,6 +1066,7 @@ export const PetalAtelierChapters: React.FC<PetalAtelierChaptersProps> = ({
            ============================================================ */}
         <OrigamiFolioSection
           id="chapter-dress-code"
+          editSection="attire"
           className="relative overflow-hidden rounded-[26px] border border-[#C7A56B]/55 bg-[#FAF4EB] px-5 py-7 text-center shadow-[0_14px_34px_rgba(107,81,71,0.08)]"
         >
           <p className="font-ui text-[10px] font-medium tracking-[0.2em] text-[#9E7840] uppercase">
@@ -1182,6 +1189,7 @@ export const PetalAtelierChapters: React.FC<PetalAtelierChaptersProps> = ({
            ============================================================ */}
         <OrigamiFolioSection
           id="chapter-stay"
+          editSection="stay"
           className="relative overflow-hidden rounded-[26px] border border-[#C7A56B]/55 bg-[#FCF8F3]/95 px-5 py-7 text-center shadow-[0_14px_34px_rgba(107,81,71,0.08)]"
         >
           <h2 className="font-script text-[2.25rem] leading-tight text-[#8C4F50]">
@@ -1243,6 +1251,7 @@ export const PetalAtelierChapters: React.FC<PetalAtelierChaptersProps> = ({
            ============================================================ */}
         <OrigamiFolioSection
           id="chapter-gift"
+          editSection="gift"
           className="relative overflow-hidden rounded-[26px] border border-[#C7A56B]/55 bg-[#FAF4EB] px-5 py-7 text-center shadow-[0_14px_34px_rgba(107,81,71,0.08)]"
         >
           <CornerBlossomCluster
@@ -1332,6 +1341,7 @@ export const PetalAtelierChapters: React.FC<PetalAtelierChaptersProps> = ({
         {content.rsvpEnabled && (
           <OrigamiFolioSection
             id="chapter-rsvp"
+            editSection="rsvp"
             className="relative overflow-hidden rounded-[26px] border border-[#C7A56B]/65 bg-[#FCF8F3] px-5 py-7 shadow-[0_16px_38px_rgba(107,81,71,0.1)]"
           >
             <div

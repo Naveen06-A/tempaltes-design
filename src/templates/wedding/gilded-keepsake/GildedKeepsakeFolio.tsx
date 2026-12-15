@@ -21,6 +21,7 @@ import {
   HeirloomFolioDivider,
 } from './GildedKeepsakeArtwork';
 import { GildedKeepsakeChapters } from './GildedKeepsakeChapters';
+import { useVideoFrameSync } from '../../../hooks/useZeroLagOpening';
 
 interface GildedKeepsakeFolioProps {
   template: InvitationTemplateDefinition;
@@ -388,23 +389,25 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
     }
   }, [syncFiveSecondPlaybackRate]);
 
-  const handleVideoTimeUpdate = useCallback(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl || !videoEl.duration || Number.isNaN(videoEl.duration)) return;
-    const progress = videoEl.currentTime / videoEl.duration;
-
-    // Right at ~72% of the clip, the embossed doors have swung wide open and the
-    // gilded baroque arch has settled — start smoothly blooming the couple's cover
-    // typography right inside the live video so there is zero pause or jump!
-    if (progress >= 0.72 && !coverRevealed && phase === 'opening') {
-      setCoverRevealed(true);
-    }
-
-    // Complete the pixel-locked dissolve smoothly before any end-of-stream stall
-    if (progress >= 0.92 && phase === 'opening') {
-      beginKeepsakeHandoff();
-    }
-  }, [beginKeepsakeHandoff, coverRevealed, phase]);
+  useVideoFrameSync({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    videoRef,
+    active:
+      !skipOpening &&
+      !prefersReducedMotion &&
+      phase === 'opening' &&
+      !awaitingTapToOpen,
+    onFrame: (_video, _remaining, progress) => {
+      if (progress >= 0.72 && !coverRevealed) {
+        setCoverRevealed(true);
+      }
+      if (progress >= 0.92) {
+        beginKeepsakeHandoff();
+      }
+    },
+    onHandoff: beginKeepsakeHandoff,
+    crossfadeLeadSeconds: 0.14,
+  });
 
   const handleVideoEnded = useCallback(() => {
     beginKeepsakeHandoff();
@@ -483,6 +486,7 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
       {/* Full-viewport edge-to-edge main content wrapper (vertical scroll only; bloomBurst fires when folio expands) */}
       <div
         ref={scrollContainerRef}
+        data-invitation-scroll="true"
         className={`relative h-full w-full overflow-x-hidden overscroll-x-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           isScrollable
             ? 'animate-bloom-burst touch-pan-y overflow-y-auto scroll-smooth'
@@ -533,7 +537,8 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
                 src={template.finalBloomFrameUrl}
                 alt="Opened embossed ivory keepsake book with baroque gilded frame and white gardenias"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                style={{ transform: 'translateZ(0)' }}
                 referrerPolicy="no-referrer"
                 onError={() => setFinalFrameFailed(true)}
                 className="h-full w-full object-cover object-center"
@@ -561,6 +566,7 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
                 willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
             >
               <video
@@ -578,7 +584,6 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
                   }
                   armFiveSecondSafetyCap();
                 }}
-                onTimeUpdate={handleVideoTimeUpdate}
                 onEnded={handleVideoEnded}
                 onError={handleVideoError}
                 className="h-full w-full object-cover object-center"
@@ -644,6 +649,7 @@ export const GildedKeepsakeFolio: React.FC<GildedKeepsakeFolioProps> = ({
             <div className="origami-3d-stage pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 pt-[max(3.6rem,env(safe-area-inset-top))] pb-[max(4.4rem,env(safe-area-inset-bottom))]">
               <article
                 key={`gilded-cover-${replayKey}`}
+                data-edit-section="cover"
                 aria-label="Wedding Invitation Cover"
                 className="animate-gilded-folio-in origami-preserve-3d pointer-events-auto relative mt-[2dvh] flex max-h-[54dvh] w-full max-w-[min(64vw,300px)] flex-col items-center justify-center px-4 py-6 text-center"
               >

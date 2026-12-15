@@ -20,6 +20,7 @@ import {
   AquaRippleDivider,
 } from './AquaBloomArtwork';
 import { AquaBloomChapters } from './AquaBloomChapters';
+import { useVideoFrameSync } from '../../../hooks/useZeroLagOpening';
 
 interface AquaBloomRevealProps {
   template: InvitationTemplateDefinition;
@@ -263,18 +264,17 @@ export const AquaBloomReveal: React.FC<AquaBloomRevealProps> = ({
     syncOpeningPlaybackRate(video);
   }, [syncOpeningPlaybackRate]);
 
-  const handleVideoTimeUpdate = useCallback(() => {
-    const video = videoRef.current;
-    if (!video || hasEndedRef.current || awaitingTapToOpen) return;
-    const duration = video.duration;
-    if (Number.isFinite(duration) && duration > 1) {
-      const effectiveRemaining =
-        (duration - video.currentTime) / (video.playbackRate || 1);
-      if (effectiveRemaining <= 0.14) {
-        beginSeamlessReveal();
-      }
-    }
-  }, [awaitingTapToOpen, beginSeamlessReveal]);
+  useVideoFrameSync({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    videoRef,
+    active:
+      !skipOpening &&
+      !prefersReducedMotion &&
+      phase === 'opening' &&
+      !awaitingTapToOpen,
+    onHandoff: beginSeamlessReveal,
+    crossfadeLeadSeconds: 0.14,
+  });
 
   const handleVideoEnded = useCallback(() => {
     beginSeamlessReveal();
@@ -464,6 +464,7 @@ export const AquaBloomReveal: React.FC<AquaBloomRevealProps> = ({
       {/* Vertical-only Scrollable Invitation Wrapper */}
       <div
         ref={scrollContainerRef}
+        data-invitation-scroll="true"
         onClick={handleContainerClick}
         className={`relative h-full w-full max-w-full overflow-x-hidden overscroll-x-none touch-pan-y ${
           showChapters ? 'overflow-y-auto scroll-smooth' : 'overflow-y-hidden'
@@ -509,7 +510,8 @@ export const AquaBloomReveal: React.FC<AquaBloomRevealProps> = ({
                 src={template.finalBloomFrameUrl}
                 alt="Scalloped porcelain wedding invitation card framed in celadon-aqua ripples and coral-peach lotus blossoms"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                style={{ transform: 'translateZ(0)' }}
                 referrerPolicy="no-referrer"
                 onError={() => setFinalFrameFailed(true)}
                 className="h-full w-full object-cover object-center"
@@ -537,6 +539,7 @@ export const AquaBloomReveal: React.FC<AquaBloomRevealProps> = ({
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
                 willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
             >
               <video
@@ -554,7 +557,6 @@ export const AquaBloomReveal: React.FC<AquaBloomRevealProps> = ({
                   }
                   armSafetyCap();
                 }}
-                onTimeUpdate={handleVideoTimeUpdate}
                 onEnded={handleVideoEnded}
                 onError={handleVideoError}
                 className="h-full w-full object-cover object-center"
@@ -654,6 +656,7 @@ export const AquaBloomReveal: React.FC<AquaBloomRevealProps> = ({
             <div className="origami-3d-stage pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 pt-[max(3.6rem,env(safe-area-inset-top))] pb-[max(4.4rem,env(safe-area-inset-bottom))]">
               <article
                 key={`aqua-cover-${replayKey}`}
+                data-edit-section="cover"
                 aria-label="Wedding Invitation Cover"
                 className="animate-aqua-ripple-in origami-preserve-3d pointer-events-auto relative flex max-h-[50dvh] w-full max-w-[min(60vw,258px)] flex-col items-center justify-center px-3 py-4 text-center"
               >

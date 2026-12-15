@@ -224,13 +224,15 @@ const ExposureTumbler: React.FC<{ value: number; label: string }> = ({
  */
 const ContactSheetSection: React.FC<{
   id?: string;
+  editSection?: string;
   children: React.ReactNode;
   className?: string;
-}> = ({ id, children, className = '' }) => {
+}> = ({ id, editSection, children, className = '' }) => {
   const prefersReducedMotion = useReducedMotion();
   return (
     <motion.section
       id={id}
+      data-edit-section={editSection}
       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 26 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.14 }}
@@ -422,6 +424,7 @@ export const LilacLumiereChapters: React.FC<LilacLumiereChaptersProps> = ({
            ============================================================ */}
         <ContactSheetSection
           id="chapter-countdown"
+          editSection="countdown"
           className="relative rounded-[24px] border border-[#DED4EB] bg-[#FDFBFE]/96 px-5 py-8 text-center shadow-[0_14px_38px_rgba(74,58,104,0.08)]"
         >
           <div className="flex flex-col items-center">
@@ -491,6 +494,7 @@ export const LilacLumiereChapters: React.FC<LilacLumiereChaptersProps> = ({
         {currentStory && (
           <ContactSheetSection
             id="chapter-story"
+            editSection="story"
             className="relative rounded-[24px] border border-[#DED4EB] bg-[#FBF9FD]/96 px-5 py-8 shadow-[0_14px_38px_rgba(74,58,104,0.08)]"
           >
             <div className="text-center">
@@ -628,6 +632,7 @@ export const LilacLumiereChapters: React.FC<LilacLumiereChaptersProps> = ({
            ============================================================ */}
         <ContactSheetSection
           id="chapter-welcome"
+          editSection="welcome"
           className="relative rounded-[24px] border border-[#DED4EB] bg-[#FDFBFE]/96 px-5 py-8 text-center shadow-[0_14px_38px_rgba(74,58,104,0.08)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#7D6BA8] uppercase">
@@ -664,6 +669,7 @@ export const LilacLumiereChapters: React.FC<LilacLumiereChaptersProps> = ({
            ============================================================ */}
         <ContactSheetSection
           id="chapter-timeline"
+          editSection="timeline"
           className="relative rounded-[24px] border border-[#DED4EB] bg-[#FBF9FD]/96 px-5 py-8 shadow-[0_14px_38px_rgba(74,58,104,0.08)]"
         >
           <div className="text-center">
@@ -745,6 +751,7 @@ export const LilacLumiereChapters: React.FC<LilacLumiereChaptersProps> = ({
            ============================================================ */}
         <ContactSheetSection
           id="chapter-attire"
+          editSection="attire"
           className="relative rounded-[24px] border border-[#DED4EB] bg-[#FDFBFE]/96 px-5 py-8 text-center shadow-[0_14px_38px_rgba(74,58,104,0.08)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#7D6BA8] uppercase">
@@ -814,6 +821,7 @@ export const LilacLumiereChapters: React.FC<LilacLumiereChaptersProps> = ({
            ============================================================ */}
         <ContactSheetSection
           id="chapter-stay"
+          editSection="stay"
           className="relative rounded-[24px] border border-[#DED4EB] bg-[#FBF9FD]/96 px-5 py-8 text-center shadow-[0_14px_38px_rgba(74,58,104,0.08)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#7D6BA8] uppercase">
@@ -891,6 +899,7 @@ export const LilacLumiereChapters: React.FC<LilacLumiereChaptersProps> = ({
            ============================================================ */}
         <ContactSheetSection
           id="chapter-gift"
+          editSection="gift"
           className="relative rounded-[24px] border border-[#DED4EB] bg-[#FDFBFE]/96 px-5 py-8 text-center shadow-[0_14px_38px_rgba(74,58,104,0.08)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#7D6BA8] uppercase">
@@ -1063,6 +1072,7 @@ export const LilacLumiereChapters: React.FC<LilacLumiereChaptersProps> = ({
         {content.rsvpEnabled && (
           <ContactSheetSection
             id="chapter-rsvp"
+            editSection="rsvp"
             className="relative rounded-[24px] border border-[#DED4EB] bg-[#FDFBFE]/96 px-5 py-8 shadow-[0_14px_38px_rgba(74,58,104,0.08)]"
           >
             <div className="text-center">

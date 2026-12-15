@@ -24,6 +24,7 @@ import {
   ScallopedInvitationFrame,
 } from './PetalAtelierArtwork';
 import { PetalAtelierChapters } from './PetalAtelierChapters';
+import { useVideoFrameSync } from '../../../hooks/useZeroLagOpening';
 
 interface PetalAtelierOrigamiBloomProps {
   template: InvitationTemplateDefinition;
@@ -399,19 +400,22 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
     }
   }, [syncFiveSecondPlaybackRate]);
 
-  const handleVideoTimeUpdate = useCallback(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl || !videoEl.duration || Number.isNaN(videoEl.duration)) return;
-    const rate = videoEl.playbackRate || 1;
-    const realRemaining = (videoEl.duration - videoEl.currentTime) / rate;
-    if (realRemaining <= 0.38 && !crossFadeWarming && phase === 'opening') {
-      setCrossFadeWarming(true);
-    }
-    // Begin the brisk card bloom right as the final plaque settles to prevent end-of-video stall
-    if (realRemaining <= 0.22 && phase === 'opening') {
-      beginBloomHandoff();
-    }
-  }, [beginBloomHandoff, crossFadeWarming, phase]);
+  useVideoFrameSync({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    videoRef,
+    active:
+      !skipOpening &&
+      !prefersReducedMotion &&
+      phase === 'opening' &&
+      !awaitingTapToOpen,
+    onFrame: (_video, remaining) => {
+      if (remaining <= 0.38 && !crossFadeWarming) {
+        setCrossFadeWarming(true);
+      }
+    },
+    onHandoff: beginBloomHandoff,
+    crossfadeLeadSeconds: 0.2,
+  });
 
   const handleVideoEnded = useCallback(() => {
     beginBloomHandoff();
@@ -476,6 +480,7 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
       {/* Full-viewport edge-to-edge main content wrapper (vertical scroll only; bloomBurst fires when origami expands) */}
       <div
         ref={scrollContainerRef}
+        data-invitation-scroll="true"
         className={`relative h-full w-full overflow-x-hidden overscroll-x-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           isScrollable
             ? 'animate-bloom-burst touch-pan-y overflow-y-auto scroll-smooth'
@@ -519,21 +524,15 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
             />
           </div>
 
-          {/* LAYER 1: Preloaded Full-Screen Final Bloomed Origami Flower Backdrop */}
-          <motion.div
-            className="full-screen-feathered-stage absolute inset-y-0 left-1/2 w-full -translate-x-1/2 lg:max-w-[min(100vw,calc(100dvh*0.96))]"
-            initial={false}
-            animate={{
-              scale: showInvitation && !prefersReducedMotion ? 1.02 : 1,
-            }}
-            transition={{ duration: 0.48, ease: EASE_BLOOM }}
-          >
+          {/* LAYER 1: Preloaded Full-Screen Final Bloomed Origami Flower Backdrop (Pixel-Locked 1:1) */}
+          <div className="full-screen-feathered-stage absolute inset-y-0 left-1/2 w-full -translate-x-1/2 lg:max-w-[min(100vw,calc(100dvh*0.96))]">
             {!finalFrameFailed ? (
               <img
                 src={template.finalBloomFrameUrl}
                 alt="Fully bloomed blush pink and ivory origami paper flower"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                style={{ transform: 'translateZ(0)' }}
                 referrerPolicy="no-referrer"
                 onError={() => setFinalFrameFailed(true)}
                 className="h-full w-full object-cover object-center"
@@ -555,7 +554,7 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
                   'radial-gradient(circle at 50% 50%, rgba(246,238,229,0.05) 30%, rgba(107,81,71,0.12) 100%)',
               }}
             />
-          </motion.div>
+          </div>
 
           {/* LAYER 2: 5-Second Full-Screen Opening Origami Envelope Video */}
           {!skipOpening && !prefersReducedMotion && phase !== 'invitation' && (
@@ -569,6 +568,7 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
                 willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
             >
               <video
@@ -586,7 +586,6 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
                   }
                   armFiveSecondSafetyCap();
                 }}
-                onTimeUpdate={handleVideoTimeUpdate}
                 onEnded={handleVideoEnded}
                 onError={handleVideoError}
                 className="h-full w-full object-cover object-center"
@@ -703,6 +702,7 @@ export const PetalAtelierOrigamiBloom: React.FC<PetalAtelierOrigamiBloomProps> =
             <div className="origami-3d-stage absolute inset-0 z-20 flex items-center justify-center px-6 pt-[max(3.8rem,env(safe-area-inset-top))] pb-[max(5.2rem,env(safe-area-inset-bottom))]">
               <article
                 key={`origami-panel-${replayKey}`}
+                data-edit-section="cover"
                 aria-label="Wedding Invitation Cover"
                 className="animate-origami-bloom-in origami-preserve-3d relative flex aspect-[36/55] max-h-[73dvh] w-full max-w-[360px] flex-col items-center justify-center"
               >

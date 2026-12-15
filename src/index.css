@@ -1194,7 +1194,16 @@
 .live-edit-preview-mode .animate-molecule-mote,
 .live-edit-preview-mode .animate-culinary-steam,
 .live-edit-preview-mode .animate-wings-glide-3d,
-.live-edit-preview-mode .animate-runway-beacon {
+.live-edit-preview-mode .animate-runway-beacon,
+.live-edit-preview-mode .animate-dino-ember,
+.live-edit-preview-mode .animate-unicorn-cloud-float,
+.live-edit-preview-mode .animate-candy-sprinkle-twirl,
+.live-edit-preview-mode .animate-pirate-compass-sway,
+.live-edit-preview-mode .animate-barnyard-bunting-wave,
+.live-edit-preview-mode .animate-cocktail-fizz-rise,
+.live-edit-preview-mode .animate-ring-glint-3d,
+.live-edit-preview-mode .animate-marquee-bulb-pulse,
+.live-edit-preview-mode .animate-filmstrip-glide {
   animation-play-state: paused !important;
 }
 
@@ -1802,6 +1811,189 @@
   scrollbar-width: none;
 }
 
+/* ================================================================
+   KIDS BIRTHDAY 3D COLLECTION ANIMATIONS
+   Dino Expedition · Unicorn Kingdom · Candy Kingdom · Pirate Quest · Barnyard
+   ================================================================ */
+@keyframes dinoVolcanoEmber {
+  0% {
+    transform: perspective(700px) translate3d(0, 14px, -10px) scale(0.65);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.92;
+  }
+  70% {
+    transform: perspective(700px) translate3d(var(--ember-x, 12px), -44px, 22px) scale(1.12);
+    opacity: 0.8;
+  }
+  100% {
+    transform: perspective(700px) translate3d(calc(var(--ember-x, 12px) * 1.4), -88px, 0) scale(0.45);
+    opacity: 0;
+  }
+}
+
+@keyframes unicornCloudFloat3D {
+  0%,
+  100% {
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(4deg) rotateY(-6deg);
+  }
+  50% {
+    transform: perspective(900px) translate3d(0, -10px, 18px) rotateX(-4deg) rotateY(6deg);
+  }
+}
+
+@keyframes candySprinkleTwirl {
+  0% {
+    transform: perspective(700px) translate3d(0, -12px, 0) rotateX(0deg) rotateZ(0deg) scale(0.8);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.95;
+  }
+  70% {
+    transform: perspective(700px) translate3d(var(--sprinkle-x, 14px), 46px, 20px) rotateX(140deg) rotateZ(120deg) scale(1.06);
+    opacity: 0.85;
+  }
+  100% {
+    transform: perspective(700px) translate3d(calc(var(--sprinkle-x, 14px) * -0.4), 96px, -8px) rotateX(280deg) rotateZ(240deg) scale(0.6);
+    opacity: 0;
+  }
+}
+
+@keyframes pirateCompassSway3D {
+  0%,
+  100% {
+    transform: perspective(900px) rotateX(5deg) rotateY(-8deg) rotateZ(-3deg);
+  }
+  50% {
+    transform: perspective(900px) rotateX(-5deg) rotateY(8deg) rotateZ(3deg);
+  }
+}
+
+@keyframes barnyardBuntingWave {
+  0%,
+  100% {
+    transform: perspective(800px) rotateX(6deg) rotateZ(-2.5deg) translateY(0px);
+  }
+  50% {
+    transform: perspective(800px) rotateX(-6deg) rotateZ(2.5deg) translateY(-4px);
+  }
+}
+
+.animate-dino-ember {
+  animation: dinoVolcanoEmber var(--ember-duration, 5.4s) ease-in-out infinite;
+  animation-delay: var(--ember-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-unicorn-cloud-float {
+  animation: unicornCloudFloat3D 5.2s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-candy-sprinkle-twirl {
+  animation: candySprinkleTwirl var(--sprinkle-duration, 5.8s) ease-in-out infinite;
+  animation-delay: var(--sprinkle-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-pirate-compass-sway {
+  animation: pirateCompassSway3D 5.6s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.animate-barnyard-bunting-wave {
+  animation: barnyardBuntingWave 4.4s ease-in-out infinite;
+  transform-origin: top center;
+  will-change: transform;
+}
+
+/* ================================================================
+   SUNSET SOIRÉE & ENGAGEMENT 3D COLLECTION ANIMATIONS
+   Sunset Soirée · Golden Meadow · Marquee Premiere
+   ================================================================ */
+@keyframes cocktailFizzRise3D {
+  0% {
+    transform: perspective(700px) translate3d(0, 18px, -10px) scale(0.65);
+    opacity: 0;
+  }
+  22% {
+    opacity: 0.9;
+  }
+  65% {
+    transform: perspective(700px) translate3d(var(--fizz-x, 10px), -42px, 22px) scale(1.08);
+    opacity: 0.78;
+  }
+  100% {
+    transform: perspective(700px) translate3d(calc(var(--fizz-x, 10px) * -0.5), -92px, 0) scale(0.5);
+    opacity: 0;
+  }
+}
+
+@keyframes ringGlintFloat3D {
+  0%,
+  100% {
+    transform: perspective(900px) translate3d(0, 0, 0) rotateX(6deg) rotateY(-10deg) scale(0.98);
+    filter: drop-shadow(0 6px 16px rgba(201, 153, 74, 0.35));
+  }
+  50% {
+    transform: perspective(900px) translate3d(0, -8px, 18px) rotateX(-6deg) rotateY(10deg) scale(1.04);
+    filter: drop-shadow(0 12px 24px rgba(255, 224, 140, 0.65));
+  }
+}
+
+@keyframes marqueeBulbPulse {
+  0%,
+  100% {
+    opacity: 0.45;
+    transform: scale(0.88);
+    box-shadow: 0 0 6px rgba(245, 193, 86, 0.45);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.18);
+    box-shadow: 0 0 14px rgba(255, 229, 150, 0.95);
+  }
+}
+
+@keyframes filmstripSpotlightGlide {
+  0%,
+  100% {
+    opacity: 0.28;
+    transform: translateX(-8%) rotate(-5deg);
+  }
+  50% {
+    opacity: 0.56;
+    transform: translateX(8%) rotate(5deg);
+  }
+}
+
+.animate-cocktail-fizz-rise {
+  animation: cocktailFizzRise3D var(--fizz-duration, 5.6s) ease-in-out infinite;
+  animation-delay: var(--fizz-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-ring-glint-3d {
+  animation: ringGlintFloat3D 5.2s ease-in-out infinite;
+  transform-style: preserve-3d;
+  will-change: transform, filter;
+}
+
+.animate-marquee-bulb-pulse {
+  animation: marqueeBulbPulse 2.2s ease-in-out infinite;
+  animation-delay: var(--bulb-delay, 0s);
+  will-change: transform, opacity;
+}
+
+.animate-filmstrip-glide {
+  animation: filmstripSpotlightGlide 6.6s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .animate-origami-bloom-in,
   .animate-gilded-folio-in,
@@ -1854,6 +2046,15 @@
   .animate-culinary-steam,
   .animate-wings-glide-3d,
   .animate-runway-beacon,
+  .animate-dino-ember,
+  .animate-unicorn-cloud-float,
+  .animate-candy-sprinkle-twirl,
+  .animate-pirate-compass-sway,
+  .animate-barnyard-bunting-wave,
+  .animate-cocktail-fizz-rise,
+  .animate-ring-glint-3d,
+  .animate-marquee-bulb-pulse,
+  .animate-filmstrip-glide,
   .animate-water-ripple-ring,
   .animate-aqua-bubble,
   .animate-orb-buoyant,

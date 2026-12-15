@@ -42,9 +42,12 @@ import type {
   RsvpSubmission,
 } from '../../types/invitation';
 import {
+  ADULT_BIRTHDAY_TEMPLATES,
   ANNIVERSARY_TEMPLATES,
   BIRTHDAY_TEMPLATES,
+  ENGAGEMENT_TEMPLATES,
   GRADUATION_TEMPLATES,
+  KIDS_BIRTHDAY_TEMPLATES,
   TEMPLATE_REGISTRY,
   WEDDING_TEMPLATES,
   buildMapsUrl,
@@ -121,6 +124,7 @@ const FIELD_EDIT_META: Partial<
       section: EditSectionId;
       label: string;
       birthdayLabel?: string;
+      engagementLabel?: string;
       anniversaryLabel?: string;
       graduationLabel?: string;
     }
@@ -129,6 +133,7 @@ const FIELD_EDIT_META: Partial<
   monogram: {
     section: 'cover',
     label: 'Monogram',
+    engagementLabel: 'Engagement Badge',
     anniversaryLabel: 'Milestone Years',
     graduationLabel: 'Class / Degree',
   },
@@ -148,6 +153,7 @@ const FIELD_EDIT_META: Partial<
     section: 'cover',
     label: 'Wedding Date',
     birthdayLabel: 'Party Date',
+    engagementLabel: 'Engagement Date',
     anniversaryLabel: 'Anniversary Date',
     graduationLabel: 'Commencement Date',
   },
@@ -155,6 +161,7 @@ const FIELD_EDIT_META: Partial<
     section: 'cover',
     label: 'Ceremony Time',
     birthdayLabel: 'Party Time',
+    engagementLabel: 'Soirée Time',
     anniversaryLabel: 'Celebration Time',
     graduationLabel: 'Ceremony Time',
   },
@@ -169,6 +176,7 @@ const FIELD_EDIT_META: Partial<
     section: 'countdown',
     label: 'Family Line 1',
     birthdayLabel: 'Host Line 1',
+    engagementLabel: 'Engagement Line 1',
     anniversaryLabel: 'Anniversary Headline',
     graduationLabel: 'Host / Family Line',
   },
@@ -176,6 +184,7 @@ const FIELD_EDIT_META: Partial<
     section: 'countdown',
     label: 'Family Line 2',
     birthdayLabel: 'Host Line 2',
+    engagementLabel: 'Engagement Line 2',
     anniversaryLabel: 'Anniversary Subline',
     graduationLabel: 'Graduation Subline',
   },
@@ -184,6 +193,7 @@ const FIELD_EDIT_META: Partial<
     section: 'story',
     label: 'Story Chapter',
     birthdayLabel: 'Birthday Highlight',
+    engagementLabel: 'Proposal Milestone',
     anniversaryLabel: 'Anniversary Milestone',
     graduationLabel: 'Academic Milestone',
   },
@@ -286,11 +296,15 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
   const [galleryCategory, setGalleryCategory] = useState<InvitationCategory>(
     template.category ?? 'wedding',
   );
+  const [birthdayAudienceFilter, setBirthdayAudienceFilter] = useState<
+    'all' | 'kids' | 'adult'
+  >('all');
   const [newFoodOption, setNewFoodOption] = useState('');
   const [newDrinkOption, setNewDrinkOption] = useState('');
   const [newDietaryOption, setNewDietaryOption] = useState('');
 
   const isBirthday = template.category === 'birthday';
+  const isEngagement = template.category === 'engagement';
   const isAnniversary = template.category === 'anniversary';
   const isGraduation = template.category === 'graduation';
 
@@ -380,11 +394,13 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
       labelOverride ??
       (isGraduation && def?.graduationLabel
         ? def.graduationLabel
-        : isBirthday && def?.birthdayLabel
-          ? def.birthdayLabel
-          : isAnniversary && def?.anniversaryLabel
-            ? def.anniversaryLabel
-            : def?.label) ??
+        : isEngagement && def?.engagementLabel
+          ? def.engagementLabel
+          : isBirthday && def?.birthdayLabel
+            ? def.birthdayLabel
+            : isAnniversary && def?.anniversaryLabel
+              ? def.anniversaryLabel
+              : def?.label) ??
       'Invitation';
     const matchText =
       matchTextOverride ?? (typeof value === 'string' ? value : undefined);
@@ -2783,23 +2799,25 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                 className="font-editorial text-lg font-semibold"
                 style={{ color: theme.inkPrimary }}
               >
-                {galleryCategory === 'graduation'
-                  ? `Graduation Collection (${GRADUATION_TEMPLATES.length})`
-                  : galleryCategory === 'anniversary'
-                    ? `Anniversary Collection (${ANNIVERSARY_TEMPLATES.length})`
-                    : galleryCategory === 'birthday'
-                      ? `Birthday Collection (${BIRTHDAY_TEMPLATES.length})`
-                      : `Wedding Collection (${WEDDING_TEMPLATES.length})`}
+                {galleryCategory === 'engagement'
+                  ? `Engagement Collection (${ENGAGEMENT_TEMPLATES.length})`
+                  : galleryCategory === 'graduation'
+                    ? `Graduation Collection (${GRADUATION_TEMPLATES.length})`
+                    : galleryCategory === 'anniversary'
+                      ? `Anniversary Collection (${ANNIVERSARY_TEMPLATES.length})`
+                      : galleryCategory === 'birthday'
+                        ? `Birthday Collection (${BIRTHDAY_TEMPLATES.length})`
+                        : `Wedding Collection (${WEDDING_TEMPLATES.length})`}
               </h3>
               <p
                 className="mt-0.5 text-xs leading-relaxed"
                 style={{ color: theme.inkMuted }}
               >
-                Switch between Graduation, Anniversary, Birthday, and Wedding collections — the live editor and RSVP form adapt automatically.
+                Switch between Engagement, Birthday, Graduation, Anniversary, and Wedding collections — the live editor and RSVP form adapt automatically.
               </p>
             </div>
 
-            {/* Dedicated Graduation / Anniversary / Birthday / Wedding Collection Switcher */}
+            {/* Dedicated Engagement / Birthday / Graduation / Anniversary / Wedding Switcher */}
             <div
               role="tablist"
               aria-label="Template occasion collections"
@@ -2807,10 +2825,20 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                 backgroundColor: theme.cardBg,
                 borderColor: theme.borderColor,
               }}
-              className="grid grid-cols-2 gap-1 rounded-xl border p-1 sm:grid-cols-4"
+              className="grid grid-cols-2 gap-1 rounded-xl border p-1 sm:grid-cols-3"
             >
               {(
                 [
+                  {
+                    id: 'engagement' as const,
+                    label: `Engagement (${ENGAGEMENT_TEMPLATES.length})`,
+                    icon: Gem,
+                  },
+                  {
+                    id: 'birthday' as const,
+                    label: `Birthday (${BIRTHDAY_TEMPLATES.length})`,
+                    icon: Cake,
+                  },
                   {
                     id: 'graduation' as const,
                     label: `Graduation (${GRADUATION_TEMPLATES.length})`,
@@ -2819,12 +2847,7 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
                   {
                     id: 'anniversary' as const,
                     label: `Anniversary (${ANNIVERSARY_TEMPLATES.length})`,
-                    icon: Gem,
-                  },
-                  {
-                    id: 'birthday' as const,
-                    label: `Birthday (${BIRTHDAY_TEMPLATES.length})`,
-                    icon: Cake,
+                    icon: Sparkles,
                   },
                   {
                     id: 'wedding' as const,
@@ -2859,28 +2882,180 @@ export const InvitationEditorDrawer: React.FC<InvitationEditorDrawerProps> = Rea
               })}
             </div>
 
-            <div className="space-y-4">
-              {(galleryCategory === 'graduation'
-                ? GRADUATION_TEMPLATES
-                : galleryCategory === 'anniversary'
-                  ? ANNIVERSARY_TEMPLATES
-                  : galleryCategory === 'birthday'
-                    ? BIRTHDAY_TEMPLATES
-                    : WEDDING_TEMPLATES
-              ).map((item) => {
-                const previewContent =
-                  item.id === template.id ? content : item.defaultContent;
-                return (
-                  <TemplatePreviewCard
-                    key={item.id}
-                    template={item}
-                    content={previewContent}
-                    selected={item.id === template.id}
-                    onSelect={() => onSelectTemplate(item.id)}
-                  />
-                );
-              })}
-            </div>
+            {/* Dedicated Kids vs. Adult Sub-Collection Switcher for Birthday */}
+            {galleryCategory === 'birthday' && (
+              <div
+                role="tablist"
+                aria-label="Filter birthday templates by Kids or Adults"
+                style={{
+                  backgroundColor: theme.subtleSurfaceBg,
+                  borderColor: theme.borderColor,
+                }}
+                className="grid grid-cols-3 gap-1 rounded-xl border p-1"
+              >
+                {(
+                  [
+                    {
+                      id: 'all' as const,
+                      label: `All (${BIRTHDAY_TEMPLATES.length})`,
+                    },
+                    {
+                      id: 'kids' as const,
+                      label: `Kids (${KIDS_BIRTHDAY_TEMPLATES.length})`,
+                    },
+                    {
+                      id: 'adult' as const,
+                      label: `Adults (${ADULT_BIRTHDAY_TEMPLATES.length})`,
+                    },
+                  ] as const
+                ).map((sub) => {
+                  const active = birthdayAudienceFilter === sub.id;
+                  return (
+                    <button
+                      key={sub.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => setBirthdayAudienceFilter(sub.id)}
+                      style={
+                        active
+                          ? {
+                              backgroundColor: theme.cardBg,
+                              color: theme.accent,
+                              borderColor: theme.strongBorderColor,
+                            }
+                          : {
+                              color: theme.inkSecondary,
+                              borderColor: 'transparent',
+                            }
+                      }
+                      className="min-h-[38px] cursor-pointer rounded-lg border px-2 text-xs font-semibold whitespace-nowrap transition-all active:scale-[0.98]"
+                    >
+                      {sub.label}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {galleryCategory === 'birthday' ? (
+              <div className="space-y-6">
+                {(birthdayAudienceFilter === 'all' ||
+                  birthdayAudienceFilter === 'kids') && (
+                  <div className="space-y-3">
+                    <div
+                      style={{ borderColor: theme.borderColor }}
+                      className="flex items-baseline justify-between border-b pb-2"
+                    >
+                      <div>
+                        <h4
+                          className="font-editorial text-base font-semibold"
+                          style={{ color: theme.inkPrimary }}
+                        >
+                          Kids Birthday
+                        </h4>
+                        <p
+                          className="text-[11px]"
+                          style={{ color: theme.inkMuted }}
+                        >
+                          Playful 3D adventures, castles, dinos, pirates &amp; farm themes
+                        </p>
+                      </div>
+                      <span
+                        className="text-xs font-medium tabular-nums"
+                        style={{ color: theme.accent }}
+                      >
+                        {KIDS_BIRTHDAY_TEMPLATES.length} designs
+                      </span>
+                    </div>
+                    <div className="space-y-4">
+                      {KIDS_BIRTHDAY_TEMPLATES.map((item) => {
+                        const previewContent =
+                          item.id === template.id ? content : item.defaultContent;
+                        return (
+                          <TemplatePreviewCard
+                            key={item.id}
+                            template={item}
+                            content={previewContent}
+                            selected={item.id === template.id}
+                            onSelect={() => onSelectTemplate(item.id)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                {(birthdayAudienceFilter === 'all' ||
+                  birthdayAudienceFilter === 'adult') && (
+                  <div className="space-y-3">
+                    <div
+                      style={{ borderColor: theme.borderColor }}
+                      className="flex items-baseline justify-between border-b pb-2"
+                    >
+                      <div>
+                        <h4
+                          className="font-editorial text-base font-semibold"
+                          style={{ color: theme.inkPrimary }}
+                        >
+                          Adult Birthday
+                        </h4>
+                        <p
+                          className="text-[11px]"
+                          style={{ color: theme.inkMuted }}
+                        >
+                          Milestone soirées, vinyl lounges &amp; neon galaxy nights
+                        </p>
+                      </div>
+                      <span
+                        className="text-xs font-medium tabular-nums"
+                        style={{ color: theme.accent }}
+                      >
+                        {ADULT_BIRTHDAY_TEMPLATES.length} designs
+                      </span>
+                    </div>
+                    <div className="space-y-4">
+                      {ADULT_BIRTHDAY_TEMPLATES.map((item) => {
+                        const previewContent =
+                          item.id === template.id ? content : item.defaultContent;
+                        return (
+                          <TemplatePreviewCard
+                            key={item.id}
+                            template={item}
+                            content={previewContent}
+                            selected={item.id === template.id}
+                            onSelect={() => onSelectTemplate(item.id)}
+                          />
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div className="space-y-4">
+                {(galleryCategory === 'engagement'
+                  ? ENGAGEMENT_TEMPLATES
+                  : galleryCategory === 'graduation'
+                    ? GRADUATION_TEMPLATES
+                    : galleryCategory === 'anniversary'
+                      ? ANNIVERSARY_TEMPLATES
+                      : WEDDING_TEMPLATES
+                ).map((item) => {
+                  const previewContent =
+                    item.id === template.id ? content : item.defaultContent;
+                  return (
+                    <TemplatePreviewCard
+                      key={item.id}
+                      template={item}
+                      content={previewContent}
+                      selected={item.id === template.id}
+                      onSelect={() => onSelectTemplate(item.id)}
+                    />
+                  );
+                })}
+              </div>
+            )}
 
             {/* Active Template Palette */}
             <div

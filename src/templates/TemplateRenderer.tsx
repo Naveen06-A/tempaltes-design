@@ -10,15 +10,19 @@ import {
   AQUA_BLOOM_TEMPLATE_ID,
   ARCANA_OF_TWO_TEMPLATE_ID,
   AZURE_HORIZON_TEMPLATE_ID,
+  BARNYARD_JAMBOREE_TEMPLATE_ID,
   BLUEPRINT_HORIZON_TEMPLATE_ID,
+  CANDY_KINGDOM_TEMPLATE_ID,
   CHATEAU_GATES_TEMPLATE_ID,
   COPPER_TOQUE_TEMPLATE_ID,
   COSMIC_ORBIT_TEMPLATE_ID,
   CRIMSON_SEAL_TEMPLATE_ID,
+  DINO_EXPEDITION_TEMPLATE_ID,
   DOVE_DISPATCH_TEMPLATE_ID,
   ELIXIR_CREST_TEMPLATE_ID,
   EMERALD_IRIS_TEMPLATE_ID,
   GILDED_KEEPSAKE_TEMPLATE_ID,
+  GOLDEN_MEADOW_TEMPLATE_ID,
   GOLDEN_TASSEL_TEMPLATE_ID,
   GOLDEN_WINGS_TEMPLATE_ID,
   GRAND_OVERTURE_TEMPLATE_ID,
@@ -27,12 +31,16 @@ import {
   LANTERN_LOTUS_TEMPLATE_ID,
   LILAC_LUMIERE_TEMPLATE_ID,
   LUMIERE_CINEMA_TEMPLATE_ID,
+  MARQUEE_PREMIERE_TEMPLATE_ID,
   PETAL_ATELIER_TEMPLATE_ID,
+  PIRATE_QUEST_TEMPLATE_ID,
   RETRO_MIXTAPE_TEMPLATE_ID,
   RIAD_ZELLIGE_TEMPLATE_ID,
   SAHARA_SOLSTICE_TEMPLATE_ID,
   STAINED_HEART_TEMPLATE_ID,
   SUGAR_ATELIER_TEMPLATE_ID,
+  SUNSET_SOIREE_TEMPLATE_ID,
+  UNICORN_KINGDOM_TEMPLATE_ID,
   VELVET_SOLITAIRE_TEMPLATE_ID,
   VOYAGE_OF_US_TEMPLATE_ID,
   WHITE_COAT_TEMPLATE_ID,
@@ -57,6 +65,14 @@ import { SugarAtelierReveal } from './birthday/sugar-atelier/SugarAtelierReveal'
 import { RetroMixtapeReveal } from './birthday/retro-mixtape/RetroMixtapeReveal';
 import { CosmicOrbitReveal } from './birthday/cosmic-orbit/CosmicOrbitReveal';
 import { JungleSafariReveal } from './birthday/jungle-safari/JungleSafariReveal';
+import { DinoExpeditionReveal } from './birthday/dino-expedition/DinoExpeditionReveal';
+import { UnicornKingdomReveal } from './birthday/unicorn-kingdom/UnicornKingdomReveal';
+import { CandyKingdomReveal } from './birthday/candy-kingdom/CandyKingdomReveal';
+import { PirateQuestReveal } from './birthday/pirate-quest/PirateQuestReveal';
+import { BarnyardJamboreeReveal } from './birthday/barnyard-jamboree/BarnyardJamboreeReveal';
+import { SunsetSoireeReveal } from './birthday/sunset-soiree/SunsetSoireeReveal';
+import { GoldenMeadowReveal } from './engagement/golden-meadow/GoldenMeadowReveal';
+import { MarqueePremiereReveal } from './engagement/marquee-premiere/MarqueePremiereReveal';
 import { VoyageOfUsReveal } from './anniversary/voyage-of-us/VoyageOfUsReveal';
 import { StainedHeartReveal } from './anniversary/stained-heart/StainedHeartReveal';
 import { GoldenTasselReveal } from './graduation/golden-tassel/GoldenTasselReveal';
@@ -87,6 +103,14 @@ import { SugarAtelierPreviewCard } from './birthday/sugar-atelier/SugarAtelierPr
 import { RetroMixtapePreviewCard } from './birthday/retro-mixtape/RetroMixtapePreviewCard';
 import { CosmicOrbitPreviewCard } from './birthday/cosmic-orbit/CosmicOrbitPreviewCard';
 import { JungleSafariPreviewCard } from './birthday/jungle-safari/JungleSafariPreviewCard';
+import { DinoExpeditionPreviewCard } from './birthday/dino-expedition/DinoExpeditionPreviewCard';
+import { UnicornKingdomPreviewCard } from './birthday/unicorn-kingdom/UnicornKingdomPreviewCard';
+import { CandyKingdomPreviewCard } from './birthday/candy-kingdom/CandyKingdomPreviewCard';
+import { PirateQuestPreviewCard } from './birthday/pirate-quest/PirateQuestPreviewCard';
+import { BarnyardJamboreePreviewCard } from './birthday/barnyard-jamboree/BarnyardJamboreePreviewCard';
+import { SunsetSoireePreviewCard } from './birthday/sunset-soiree/SunsetSoireePreviewCard';
+import { GoldenMeadowPreviewCard } from './engagement/golden-meadow/GoldenMeadowPreviewCard';
+import { MarqueePremierePreviewCard } from './engagement/marquee-premiere/MarqueePremierePreviewCard';
 import { VoyageOfUsPreviewCard } from './anniversary/voyage-of-us/VoyageOfUsPreviewCard';
 import { StainedHeartPreviewCard } from './anniversary/stained-heart/StainedHeartPreviewCard';
 import { GoldenTasselPreviewCard } from './graduation/golden-tassel/GoldenTasselPreviewCard';
@@ -166,6 +190,22 @@ export const TemplateRenderer: React.FC<TemplateRendererProps> = React.memo(({
       return <CosmicOrbitReveal key={template.id} {...sharedProps} />;
     case JUNGLE_SAFARI_TEMPLATE_ID:
       return <JungleSafariReveal key={template.id} {...sharedProps} />;
+    case DINO_EXPEDITION_TEMPLATE_ID:
+      return <DinoExpeditionReveal key={template.id} {...sharedProps} />;
+    case UNICORN_KINGDOM_TEMPLATE_ID:
+      return <UnicornKingdomReveal key={template.id} {...sharedProps} />;
+    case CANDY_KINGDOM_TEMPLATE_ID:
+      return <CandyKingdomReveal key={template.id} {...sharedProps} />;
+    case PIRATE_QUEST_TEMPLATE_ID:
+      return <PirateQuestReveal key={template.id} {...sharedProps} />;
+    case BARNYARD_JAMBOREE_TEMPLATE_ID:
+      return <BarnyardJamboreeReveal key={template.id} {...sharedProps} />;
+    case SUNSET_SOIREE_TEMPLATE_ID:
+      return <SunsetSoireeReveal key={template.id} {...sharedProps} />;
+    case GOLDEN_MEADOW_TEMPLATE_ID:
+      return <GoldenMeadowReveal key={template.id} {...sharedProps} />;
+    case MARQUEE_PREMIERE_TEMPLATE_ID:
+      return <MarqueePremiereReveal key={template.id} {...sharedProps} />;
     case LANTERN_LOTUS_TEMPLATE_ID:
       return <LanternLotusReveal key={template.id} {...sharedProps} />;
     case SAHARA_SOLSTICE_TEMPLATE_ID:
@@ -247,6 +287,22 @@ export const TemplatePreviewCard: React.FC<TemplatePreviewCardProps> = React.mem
       return <CosmicOrbitPreviewCard {...props} />;
     case JUNGLE_SAFARI_TEMPLATE_ID:
       return <JungleSafariPreviewCard {...props} />;
+    case DINO_EXPEDITION_TEMPLATE_ID:
+      return <DinoExpeditionPreviewCard {...props} />;
+    case UNICORN_KINGDOM_TEMPLATE_ID:
+      return <UnicornKingdomPreviewCard {...props} />;
+    case CANDY_KINGDOM_TEMPLATE_ID:
+      return <CandyKingdomPreviewCard {...props} />;
+    case PIRATE_QUEST_TEMPLATE_ID:
+      return <PirateQuestPreviewCard {...props} />;
+    case BARNYARD_JAMBOREE_TEMPLATE_ID:
+      return <BarnyardJamboreePreviewCard {...props} />;
+    case SUNSET_SOIREE_TEMPLATE_ID:
+      return <SunsetSoireePreviewCard {...props} />;
+    case GOLDEN_MEADOW_TEMPLATE_ID:
+      return <GoldenMeadowPreviewCard {...props} />;
+    case MARQUEE_PREMIERE_TEMPLATE_ID:
+      return <MarqueePremierePreviewCard {...props} />;
     case LANTERN_LOTUS_TEMPLATE_ID:
       return <LanternLotusPreviewCard {...props} />;
     case SAHARA_SOLSTICE_TEMPLATE_ID:

@@ -271,13 +271,15 @@ const BuoyantOrbCounter: React.FC<{
  */
 const AquaGlassSection: React.FC<{
   id?: string;
+  editSection?: string;
   children: React.ReactNode;
   className?: string;
-}> = ({ id, children, className = '' }) => {
+}> = ({ id, editSection, children, className = '' }) => {
   const prefersReducedMotion = useReducedMotion();
   return (
     <motion.section
       id={id}
+      data-edit-section={editSection}
       initial={
         prefersReducedMotion
           ? { opacity: 1 }
@@ -468,6 +470,7 @@ export const AquaBloomChapters: React.FC<AquaBloomChaptersProps> = ({
            ============================================================ */}
         <AquaGlassSection
           id="aqua-countdown"
+          editSection="countdown"
           className="relative overflow-hidden rounded-[30px] border border-[#B5DADA]/85 bg-gradient-to-b from-[#FFFFFF]/95 via-[#F7FCFB]/95 to-[#EBF6F5]/95 px-5 py-8 text-center shadow-[0_20px_48px_rgba(22,60,64,0.09)] backdrop-blur-sm"
         >
           {/* Soft watercolour aqua & coral corner washes */}
@@ -563,6 +566,7 @@ export const AquaBloomChapters: React.FC<AquaBloomChaptersProps> = ({
         {activeStory && (
           <AquaGlassSection
             id="aqua-story"
+            editSection="story"
             className="relative overflow-hidden rounded-[30px] border border-[#5AA4A5]/45 bg-gradient-to-b from-[#1A4D52] via-[#154146] to-[#103338] px-5 py-8 text-[#F4FBFA] shadow-[0_24px_52px_rgba(14,44,48,0.28)]"
           >
             {/* Expanding ambient pond ripple ring triggered when selecting stepping stones */}
@@ -702,6 +706,7 @@ export const AquaBloomChapters: React.FC<AquaBloomChaptersProps> = ({
            ============================================================ */}
         <AquaGlassSection
           id="aqua-welcome"
+          editSection="welcome"
           className="relative overflow-hidden rounded-[30px] border border-[#B5DADA]/85 bg-gradient-to-b from-[#FFFFFF]/95 via-[#F7FCFB]/95 to-[#EBF6F5]/95 px-5 py-8 text-center shadow-[0_20px_48px_rgba(22,60,64,0.09)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#357D7F] uppercase">
@@ -736,6 +741,7 @@ export const AquaBloomChapters: React.FC<AquaBloomChaptersProps> = ({
            ============================================================ */}
         <AquaGlassSection
           id="aqua-timeline"
+          editSection="timeline"
           className="relative overflow-hidden rounded-[30px] border border-[#B5DADA]/85 bg-gradient-to-b from-[#FFFFFF]/95 via-[#F7FCFB]/95 to-[#EBF6F5]/95 px-5 py-8 shadow-[0_20px_48px_rgba(22,60,64,0.09)]"
         >
           <div className="text-center">
@@ -840,6 +846,7 @@ export const AquaBloomChapters: React.FC<AquaBloomChaptersProps> = ({
            ============================================================ */}
         <AquaGlassSection
           id="aqua-attire"
+          editSection="attire"
           className="relative overflow-hidden rounded-[30px] border border-[#B5DADA]/85 bg-gradient-to-b from-[#FFFFFF]/95 via-[#F7FCFB]/95 to-[#EBF6F5]/95 px-5 py-8 text-center shadow-[0_20px_48px_rgba(22,60,64,0.09)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#357D7F] uppercase">
@@ -932,6 +939,7 @@ export const AquaBloomChapters: React.FC<AquaBloomChaptersProps> = ({
            ============================================================ */}
         <AquaGlassSection
           id="aqua-stay"
+          editSection="stay"
           className="relative rounded-[30px] border border-[#B5DADA]/85 bg-gradient-to-b from-[#FFFFFF]/95 via-[#F7FCFB]/95 to-[#EBF6F5]/95 px-5 py-8 text-center shadow-[0_20px_48px_rgba(22,60,64,0.09)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#357D7F] uppercase">
@@ -992,6 +1000,7 @@ export const AquaBloomChapters: React.FC<AquaBloomChaptersProps> = ({
            ============================================================ */}
         <AquaGlassSection
           id="aqua-gift"
+          editSection="gift"
           className="relative rounded-[30px] border border-[#B5DADA]/85 bg-gradient-to-b from-[#FFFFFF]/95 via-[#F7FCFB]/95 to-[#EBF6F5]/95 px-5 py-8 text-center shadow-[0_20px_48px_rgba(22,60,64,0.09)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#357D7F] uppercase">
@@ -1207,6 +1216,7 @@ export const AquaBloomChapters: React.FC<AquaBloomChaptersProps> = ({
         {content.rsvpEnabled && (
           <AquaGlassSection
             id="aqua-rsvp"
+            editSection="rsvp"
             className="relative rounded-[30px] border border-[#B5DADA]/85 bg-gradient-to-b from-[#FFFFFF]/95 via-[#F7FCFB]/95 to-[#EBF6F5]/95 px-5 py-8 shadow-[0_20px_48px_rgba(22,60,64,0.09)]"
           >
             <div className="text-center">

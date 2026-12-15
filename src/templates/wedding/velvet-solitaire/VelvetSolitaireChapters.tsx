@@ -248,13 +248,15 @@ const DiamondFacetCounter: React.FC<{ value: number; label: string }> = ({
  */
 const JewelSalonSection: React.FC<{
   id?: string;
+  editSection?: string;
   children: React.ReactNode;
   className?: string;
-}> = ({ id, children, className = '' }) => {
+}> = ({ id, editSection, children, className = '' }) => {
   const prefersReducedMotion = useReducedMotion();
   return (
     <motion.section
       id={id}
+      data-edit-section={editSection}
       initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0, y: 24 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.14 }}
@@ -431,6 +433,7 @@ export const VelvetSolitaireChapters: React.FC<
            ============================================================ */}
         <JewelSalonSection
           id="solitaire-countdown"
+          editSection="countdown"
           className="relative overflow-hidden rounded-[26px] border border-[#CFD9E8] bg-gradient-to-b from-[#FFFFFF] via-[#FAFBFD] to-[#F1F4FA] px-5 py-8 text-center shadow-[0_18px_46px_rgba(36,43,58,0.08)]"
         >
           {/* Delicate platinum hairline corner accents */}
@@ -516,6 +519,7 @@ export const VelvetSolitaireChapters: React.FC<
         {activeStory && (
           <JewelSalonSection
             id="solitaire-story"
+            editSection="story"
             className="relative overflow-hidden rounded-[26px] border border-[#8E5F70]/45 bg-gradient-to-b from-[#6C4252] via-[#5A3443] to-[#472734] px-5 py-8 text-[#F7F8FC] shadow-[0_22px_50px_rgba(68,36,50,0.28)]"
           >
             {/* Subtle velvet sheen & quilted depth */}
@@ -656,6 +660,7 @@ export const VelvetSolitaireChapters: React.FC<
            ============================================================ */}
         <JewelSalonSection
           id="solitaire-welcome"
+          editSection="welcome"
           className="relative overflow-hidden rounded-[26px] border border-[#CFD9E8] bg-gradient-to-b from-[#FFFFFF] via-[#FAFBFD] to-[#EFF4FA] px-5 py-8 text-center shadow-[0_18px_46px_rgba(36,43,58,0.08)]"
         >
           {/* Decorative diagonal icy-blue silk ribbon band across top-right corner */}
@@ -696,6 +701,7 @@ export const VelvetSolitaireChapters: React.FC<
            ============================================================ */}
         <JewelSalonSection
           id="solitaire-timeline"
+          editSection="timeline"
           className="relative rounded-[26px] border border-[#CFD9E8] bg-gradient-to-b from-[#FFFFFF] via-[#FAFBFD] to-[#EFF4FA] px-5 py-8 shadow-[0_18px_46px_rgba(36,43,58,0.08)]"
         >
           <div className="text-center">
@@ -786,6 +792,7 @@ export const VelvetSolitaireChapters: React.FC<
            ============================================================ */}
         <JewelSalonSection
           id="solitaire-attire"
+          editSection="attire"
           className="relative rounded-[26px] border border-[#CFD9E8] bg-gradient-to-b from-[#FFFFFF] via-[#FAFBFD] to-[#EFF4FA] px-5 py-8 text-center shadow-[0_18px_46px_rgba(36,43,58,0.08)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#667B99] uppercase">
@@ -866,6 +873,7 @@ export const VelvetSolitaireChapters: React.FC<
            ============================================================ */}
         <JewelSalonSection
           id="solitaire-stay"
+          editSection="stay"
           className="relative rounded-[26px] border border-[#CFD9E8] bg-gradient-to-b from-[#FFFFFF] via-[#FAFBFD] to-[#EFF4FA] px-5 py-8 text-center shadow-[0_18px_46px_rgba(36,43,58,0.08)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#667B99] uppercase">
@@ -926,6 +934,7 @@ export const VelvetSolitaireChapters: React.FC<
            ============================================================ */}
         <JewelSalonSection
           id="solitaire-gift"
+          editSection="gift"
           className="relative rounded-[26px] border border-[#CFD9E8] bg-gradient-to-b from-[#FFFFFF] via-[#FAFBFD] to-[#EFF4FA] px-5 py-8 text-center shadow-[0_18px_46px_rgba(36,43,58,0.08)]"
         >
           <p className="font-ui text-[11px] font-medium tracking-[0.2em] text-[#667B99] uppercase">
@@ -1116,6 +1125,7 @@ export const VelvetSolitaireChapters: React.FC<
         {content.rsvpEnabled && (
           <JewelSalonSection
             id="solitaire-rsvp"
+            editSection="rsvp"
             className="relative rounded-[26px] border border-[#CFD9E8] bg-gradient-to-b from-[#FFFFFF] via-[#FAFBFD] to-[#EFF4FA] px-5 py-8 shadow-[0_18px_46px_rgba(36,43,58,0.08)]"
           >
             <div className="text-center">

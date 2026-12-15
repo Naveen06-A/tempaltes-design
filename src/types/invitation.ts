@@ -169,13 +169,17 @@ export interface RsvpSubmission {
 
 export type InvitationCategory =
   | 'wedding'
+  | 'engagement'
   | 'birthday'
   | 'anniversary'
   | 'graduation';
 
+export type BirthdayAudience = 'kids' | 'adult';
+
 export interface InvitationTemplateDefinition {
   id: string;
   category?: InvitationCategory;
+  birthdayAudience?: BirthdayAudience;
   name: string;
   subtitle: string;
   description: string;

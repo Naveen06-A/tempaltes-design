@@ -424,14 +424,15 @@ const CinematicFolioFrame: React.FC<{
  */
 const FolioLeafCard: React.FC<{
   id?: string;
+  editSection?: string;
   children: React.ReactNode;
   className?: string;
   showFlorals?: boolean;
-}> = ({ id, children, className = '', showFlorals = false }) => {
+}> = ({ id, editSection, children, className = '', showFlorals = false }) => {
   const prefersReducedMotion = useReducedMotion();
 
   return (
-    <div id={id} className="origami-3d-stage scroll-mt-14">
+    <div id={id} data-edit-section={editSection} className="origami-3d-stage scroll-mt-14">
       <motion.section
         initial={
           prefersReducedMotion
@@ -684,7 +685,7 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
         {/* ============================================================
             CHAPTER 1: LIVE COUNTDOWN — 3D FLIP-TICK BRASS MEDALLION TILES
            ============================================================ */}
-        <FolioLeafCard id="chapter-countdown" className="text-center">
+        <FolioLeafCard id="chapter-countdown" editSection="countdown" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9E7834] uppercase">
             Counting Every Golden Hour
           </p>
@@ -852,7 +853,7 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
         {/* ============================================================
             CHAPTER 3: OUR LOVE STORY — REALISTIC-ANIME MEMORY PLATE & 3D FOLIO
            ============================================================ */}
-        <FolioLeafCard id="chapter-story" className="text-center">
+        <FolioLeafCard id="chapter-story" editSection="story" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9E7834] uppercase">
             Three Chapters · One Key
           </p>
@@ -942,7 +943,7 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
         {/* ============================================================
             CHAPTER 4: WELCOME SOIRÉE — TWILIGHT GLASSHOUSE CONSERVATORY ARTWORK
            ============================================================ */}
-        <FolioLeafCard id="chapter-welcome" className="text-center">
+        <FolioLeafCard id="chapter-welcome" editSection="welcome" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9E7834] uppercase">
             The Evening Before
           </p>
@@ -974,7 +975,7 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
         {/* ============================================================
             CHAPTER 5: WEDDING DAY TIMELINE — INTERACTIVE KEYHOLE NODES
            ============================================================ */}
-        <FolioLeafCard id="chapter-timeline" className="text-center">
+        <FolioLeafCard id="chapter-timeline" editSection="timeline" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9E7834] uppercase">
             Order of the Celebration
           </p>
@@ -1046,7 +1047,7 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
         {/* ============================================================
             CHAPTER 6: DRESS CODE — ANIME SALON ARTWORK + 3D SWATCH FAN
            ============================================================ */}
-        <FolioLeafCard id="chapter-dresscode" className="text-center">
+        <FolioLeafCard id="chapter-dresscode" editSection="attire" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9E7834] uppercase">
             Evening Attire
           </p>
@@ -1135,7 +1136,7 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
         {/* ============================================================
             CHAPTER 7: WHERE TO STAY — SUNLIT VERSAILLES ESTATE ARTWORK
            ============================================================ */}
-        <FolioLeafCard id="chapter-stay" className="text-center">
+        <FolioLeafCard id="chapter-stay" editSection="stay" className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9E7834] uppercase">
             Estate Accommodations
           </p>
@@ -1192,7 +1193,7 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
         {/* ============================================================
             CHAPTER 8: WEDDING GIFT — PHOTOREALISTIC 3D DOUBLE-DOOR KEEPSAKE UNLOCK
            ============================================================ */}
-        <FolioLeafCard id="chapter-gift" showFlorals className="text-center">
+        <FolioLeafCard id="chapter-gift" editSection="gift" showFlorals className="text-center">
           <p className="font-ui text-[10px] font-medium tracking-[0.22em] text-[#9E7834] uppercase">
             A Token of Love
           </p>
@@ -1538,7 +1539,7 @@ export const GildedKeepsakeChapters: React.FC<GildedKeepsakeChaptersProps> = ({
         {/* ============================================================
             CHAPTER 9: RSVP & FINALE
            ============================================================ */}
-        <FolioLeafCard id="chapter-rsvp" showFlorals className="text-center">
+        <FolioLeafCard id="chapter-rsvp" editSection="rsvp" showFlorals className="text-center">
           <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-[#C9A660] bg-gradient-to-b from-[#FFFDFA] to-[#F3E6CC] shadow-[0_8px_18px_rgba(98,74,34,0.14)]">
             <KeyRound className="h-5 w-5 text-[#9E7834]" />
           </div>

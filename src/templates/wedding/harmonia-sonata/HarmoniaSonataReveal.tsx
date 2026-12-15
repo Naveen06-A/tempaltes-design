@@ -20,6 +20,7 @@ import {
   MusicalStaveDivider,
 } from './HarmoniaSonataArtwork';
 import { HarmoniaSonataChapters } from './HarmoniaSonataChapters';
+import { useVideoFrameSync } from '../../../hooks/useZeroLagOpening';
 
 interface HarmoniaSonataRevealProps {
   template: InvitationTemplateDefinition;
@@ -219,15 +220,17 @@ export const HarmoniaSonataReveal: React.FC<HarmoniaSonataRevealProps> = ({
     return () => clearTimers();
   }, [replayKey, skipOpening, prefersReducedMotion, clearTimers]);
 
-  const handleVideoTimeUpdate = useCallback(() => {
-    const video = videoRef.current;
-    if (!video || hasEndedRef.current || awaitingTapToOpen) return;
-    if (Number.isFinite(video.duration) && video.duration > 1) {
-      const remaining =
-        (video.duration - video.currentTime) / (video.playbackRate || 1);
-      if (remaining <= 0.14) beginSeamlessReveal();
-    }
-  }, [awaitingTapToOpen, beginSeamlessReveal]);
+  useVideoFrameSync({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    videoRef,
+    active:
+      !skipOpening &&
+      !prefersReducedMotion &&
+      phase === 'opening' &&
+      !awaitingTapToOpen,
+    onHandoff: beginSeamlessReveal,
+    crossfadeLeadSeconds: 0.14,
+  });
 
   const handleToggleSound = useCallback(() => {
     const next = !soundOn;
@@ -400,7 +403,8 @@ export const HarmoniaSonataReveal: React.FC<HarmoniaSonataRevealProps> = ({
                 src={template.finalBloomFrameUrl}
                 alt="Gold-rimmed porcelain wedding invitation card adorned with crimson tiger lilies and champagne silk ribbons"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                style={{ transform: 'translateZ(0)' }}
                 referrerPolicy="no-referrer"
                 onError={() => setFinalFrameFailed(true)}
                 className="h-full w-full object-cover object-center"
@@ -420,6 +424,7 @@ export const HarmoniaSonataReveal: React.FC<HarmoniaSonataRevealProps> = ({
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
                 willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
             >
               <video
@@ -437,7 +442,6 @@ export const HarmoniaSonataReveal: React.FC<HarmoniaSonataRevealProps> = ({
                   if (videoRef.current) syncOpeningPlaybackRate(videoRef.current);
                   armSafetyCap();
                 }}
-                onTimeUpdate={handleVideoTimeUpdate}
                 onEnded={beginSeamlessReveal}
                 onError={beginSeamlessReveal}
                 className="h-full w-full object-cover object-center"

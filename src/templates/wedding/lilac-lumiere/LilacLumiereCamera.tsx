@@ -20,6 +20,7 @@ import {
   LilacPetalDriftLayer,
 } from './LilacLumiereArtwork';
 import { LilacLumiereChapters } from './LilacLumiereChapters';
+import { useVideoFrameSync } from '../../../hooks/useZeroLagOpening';
 
 interface LilacLumiereCameraProps {
   template: InvitationTemplateDefinition;
@@ -265,18 +266,17 @@ export const LilacLumiereCamera: React.FC<LilacLumiereCameraProps> = ({
     syncOpeningPlaybackRate(video);
   }, [syncOpeningPlaybackRate]);
 
-  const handleVideoTimeUpdate = useCallback(() => {
-    const video = videoRef.current;
-    if (!video || hasEndedRef.current || awaitingTapToOpen) return;
-    const duration = video.duration;
-    if (Number.isFinite(duration) && duration > 1) {
-      const effectiveRemaining =
-        (duration - video.currentTime) / (video.playbackRate || 1);
-      if (effectiveRemaining <= 0.16) {
-        beginSeamlessReveal();
-      }
-    }
-  }, [awaitingTapToOpen, beginSeamlessReveal]);
+  useVideoFrameSync({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    videoRef,
+    active:
+      !skipOpening &&
+      !prefersReducedMotion &&
+      phase === 'opening' &&
+      !awaitingTapToOpen,
+    onHandoff: beginSeamlessReveal,
+    crossfadeLeadSeconds: 0.14,
+  });
 
   const handleVideoEnded = useCallback(() => {
     beginSeamlessReveal();
@@ -467,6 +467,7 @@ export const LilacLumiereCamera: React.FC<LilacLumiereCameraProps> = ({
       {/* Vertical-only Scrollable Invitation Wrapper */}
       <div
         ref={scrollContainerRef}
+        data-invitation-scroll="true"
         onClick={handleContainerClick}
         className={`relative h-full w-full max-w-full overflow-x-hidden overscroll-x-none touch-pan-y ${
           isBloomExpanded ? 'animate-bloom-burst' : ''
@@ -512,7 +513,8 @@ export const LilacLumiereCamera: React.FC<LilacLumiereCameraProps> = ({
                 src={template.finalBloomFrameUrl}
                 alt="Developed watercolor lavender hydrangea wedding invitation frame"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                style={{ transform: 'translateZ(0)' }}
                 referrerPolicy="no-referrer"
                 onError={() => setFinalFrameFailed(true)}
                 className="h-full w-full object-cover object-center"
@@ -540,6 +542,7 @@ export const LilacLumiereCamera: React.FC<LilacLumiereCameraProps> = ({
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
                 willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
             >
               <video
@@ -557,7 +560,6 @@ export const LilacLumiereCamera: React.FC<LilacLumiereCameraProps> = ({
                   }
                   armSafetyCap();
                 }}
-                onTimeUpdate={handleVideoTimeUpdate}
                 onEnded={handleVideoEnded}
                 onError={handleVideoError}
                 className="h-full w-full object-cover object-center"
@@ -642,6 +644,7 @@ export const LilacLumiereCamera: React.FC<LilacLumiereCameraProps> = ({
             <div className="origami-3d-stage pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 pt-[max(3.6rem,env(safe-area-inset-top))] pb-[max(4.4rem,env(safe-area-inset-bottom))]">
               <article
                 key={`lilac-cover-${replayKey}`}
+                data-edit-section="cover"
                 aria-label="Wedding Invitation Cover"
                 className="animate-lilac-develop-in origami-preserve-3d pointer-events-auto relative flex max-h-[64dvh] w-full max-w-[min(74vw,324px)] flex-col items-center justify-center px-4 py-6 text-center"
               >

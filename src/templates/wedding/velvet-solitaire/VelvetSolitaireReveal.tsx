@@ -19,6 +19,7 @@ import {
   PlatinumFiligreeDivider,
 } from './VelvetSolitaireArtwork';
 import { VelvetSolitaireChapters } from './VelvetSolitaireChapters';
+import { useVideoFrameSync } from '../../../hooks/useZeroLagOpening';
 
 interface VelvetSolitaireRevealProps {
   template: InvitationTemplateDefinition;
@@ -262,18 +263,17 @@ export const VelvetSolitaireReveal: React.FC<VelvetSolitaireRevealProps> = ({
     syncOpeningPlaybackRate(video);
   }, [syncOpeningPlaybackRate]);
 
-  const handleVideoTimeUpdate = useCallback(() => {
-    const video = videoRef.current;
-    if (!video || hasEndedRef.current || awaitingTapToOpen) return;
-    const duration = video.duration;
-    if (Number.isFinite(duration) && duration > 1) {
-      const effectiveRemaining =
-        (duration - video.currentTime) / (video.playbackRate || 1);
-      if (effectiveRemaining <= 0.16) {
-        beginSeamlessReveal();
-      }
-    }
-  }, [awaitingTapToOpen, beginSeamlessReveal]);
+  useVideoFrameSync({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    videoRef,
+    active:
+      !skipOpening &&
+      !prefersReducedMotion &&
+      phase === 'opening' &&
+      !awaitingTapToOpen,
+    onHandoff: beginSeamlessReveal,
+    crossfadeLeadSeconds: 0.14,
+  });
 
   const handleVideoEnded = useCallback(() => {
     beginSeamlessReveal();
@@ -463,6 +463,7 @@ export const VelvetSolitaireReveal: React.FC<VelvetSolitaireRevealProps> = ({
       {/* Vertical-only Scrollable Invitation Wrapper */}
       <div
         ref={scrollContainerRef}
+        data-invitation-scroll="true"
         onClick={handleContainerClick}
         className={`relative h-full w-full max-w-full overflow-x-hidden overscroll-x-none touch-pan-y ${
           showChapters ? 'overflow-y-auto scroll-smooth' : 'overflow-y-hidden'
@@ -501,25 +502,15 @@ export const VelvetSolitaireReveal: React.FC<VelvetSolitaireRevealProps> = ({
             />
           </div>
 
-          {/* LAYER 1: Final Scalloped Pearl-Ivory Plaque Crowned by the Diamond Solitaire Ring */}
-          <motion.div
-            className="full-screen-feathered-stage absolute inset-y-0 left-1/2 w-full -translate-x-1/2 lg:max-w-[min(100vw,calc(100dvh*0.62))]"
-            initial={false}
-            animate={
-              prefersReducedMotion
-                ? { opacity: 1, scale: 1 }
-                : showCoverTypography
-                  ? { opacity: 1, scale: 1 }
-                  : { opacity: 0.94, scale: 0.97 }
-            }
-            transition={{ duration: 0.48, ease: EASE_SOLITAIRE }}
-          >
+          {/* LAYER 1: Final Scalloped Pearl-Ivory Plaque Crowned by the Diamond Solitaire Ring (Pixel-Locked 1:1) */}
+          <div className="full-screen-feathered-stage absolute inset-y-0 left-1/2 w-full -translate-x-1/2 lg:max-w-[min(100vw,calc(100dvh*0.62))]">
             {!finalFrameFailed ? (
               <img
                 src={template.finalBloomFrameUrl}
                 alt="Scalloped pearl-ivory invitation plaque crowned with a platinum solitaire diamond ring, blush blossoms, and icy-blue silk ribbons"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                style={{ transform: 'translateZ(0)' }}
                 referrerPolicy="no-referrer"
                 onError={() => setFinalFrameFailed(true)}
                 className="h-full w-full object-cover object-center"
@@ -533,21 +524,21 @@ export const VelvetSolitaireReveal: React.FC<VelvetSolitaireRevealProps> = ({
                 }}
               />
             )}
-          </motion.div>
+          </div>
 
-          {/* LAYER 2: Opening Dusty-Rose Velvet Ring Box & Diamond Levitation Video */}
+          {/* LAYER 2: Opening Dusty-Rose Velvet Ring Box & Diamond Levitation Video (Pure Opacity Crossfade) */}
           {!skipOpening && !prefersReducedMotion && phase !== 'invitation' && (
             <motion.div
               className="full-screen-feathered-stage absolute inset-y-0 left-1/2 z-10 w-full -translate-x-1/2 lg:max-w-[min(100vw,calc(100dvh*0.62))]"
-              initial={{ opacity: 1, scale: 1 }}
+              initial={{ opacity: 1 }}
               animate={{
                 opacity: phase === 'opening' ? 1 : 0,
-                scale: phase === 'opening' ? 1 : 1.04,
               }}
               transition={{ duration: 0.36, ease: EASE_SOLITAIRE }}
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
-                willChange: 'opacity, transform',
+                willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
             >
               <video
@@ -565,7 +556,6 @@ export const VelvetSolitaireReveal: React.FC<VelvetSolitaireRevealProps> = ({
                   }
                   armSafetyCap();
                 }}
-                onTimeUpdate={handleVideoTimeUpdate}
                 onEnded={handleVideoEnded}
                 onError={handleVideoError}
                 className="h-full w-full object-cover object-center"
@@ -650,6 +640,7 @@ export const VelvetSolitaireReveal: React.FC<VelvetSolitaireRevealProps> = ({
             <div className="origami-3d-stage pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 pt-[max(6.5rem,env(safe-area-inset-top))] pb-[max(4.2rem,env(safe-area-inset-bottom))]">
               <article
                 key={`velvet-cover-${replayKey}`}
+                data-edit-section="cover"
                 aria-label="Wedding Invitation Cover"
                 className="animate-solitaire-prism-in origami-preserve-3d pointer-events-auto relative mt-[9dvh] flex max-h-[54dvh] w-full max-w-[min(64vw,272px)] flex-col items-center justify-center px-3 py-4 text-center"
               >

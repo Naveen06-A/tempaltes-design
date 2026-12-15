@@ -21,6 +21,7 @@ import {
   ImperialFiligreeCrest,
 } from './EmeraldIrisArtwork';
 import { EmeraldIrisChapters } from './EmeraldIrisChapters';
+import { useVideoFrameSync } from '../../../hooks/useZeroLagOpening';
 
 interface EmeraldIrisApertureProps {
   template: InvitationTemplateDefinition;
@@ -383,22 +384,25 @@ export const EmeraldIrisAperture: React.FC<EmeraldIrisApertureProps> = ({
     }
   }, [syncFiveSecondPlaybackRate]);
 
-  const handleVideoTimeUpdate = useCallback(() => {
-    const videoEl = videoRef.current;
-    if (!videoEl || !videoEl.duration || Number.isNaN(videoEl.duration)) return;
-    const progress = videoEl.currentTime / videoEl.duration;
-
-    // Right as the rising porcelain lily card settles (~76% of the 8.35s video),
-    // bloom the couple's imperial emerald & gold typography seamlessly inside it
-    if (progress >= 0.76 && !coverRevealed && phase === 'opening') {
-      setCoverRevealed(true);
-    }
-
-    // Complete pixel-locked dissolve cleanly before end-of-stream stall
-    if (progress >= 0.93 && phase === 'opening') {
-      beginIrisHandoff();
-    }
-  }, [beginIrisHandoff, coverRevealed, phase]);
+  useVideoFrameSync({
+    finalFrameUrl: template.finalBloomFrameUrl,
+    videoRef,
+    active:
+      !skipOpening &&
+      !prefersReducedMotion &&
+      phase === 'opening' &&
+      !awaitingTapToOpen,
+    onFrame: (_video, _remaining, progress) => {
+      if (progress >= 0.76 && !coverRevealed) {
+        setCoverRevealed(true);
+      }
+      if (progress >= 0.93) {
+        beginIrisHandoff();
+      }
+    },
+    onHandoff: beginIrisHandoff,
+    crossfadeLeadSeconds: 0.14,
+  });
 
   const handleVideoEnded = useCallback(() => {
     beginIrisHandoff();
@@ -477,6 +481,7 @@ export const EmeraldIrisAperture: React.FC<EmeraldIrisApertureProps> = ({
       {/* Strict Vertical-Only Scroll Container (NO horizontal/side scroll) */}
       <div
         ref={scrollContainerRef}
+        data-invitation-scroll="true"
         className={`relative h-full w-full overflow-x-hidden overscroll-x-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
           isScrollable
             ? 'animate-bloom-burst touch-pan-y overflow-y-auto scroll-smooth'
@@ -527,7 +532,8 @@ export const EmeraldIrisAperture: React.FC<EmeraldIrisApertureProps> = ({
                 src={template.finalBloomFrameUrl}
                 alt="Sculpted ivory porcelain wedding card framed by antique gold trim and white lilies"
                 loading="eager"
-                decoding="async"
+                decoding="sync"
+                style={{ transform: 'translateZ(0)' }}
                 referrerPolicy="no-referrer"
                 onError={() => setFinalFrameFailed(true)}
                 className="h-full w-full object-cover object-center"
@@ -555,6 +561,7 @@ export const EmeraldIrisAperture: React.FC<EmeraldIrisApertureProps> = ({
               style={{
                 pointerEvents: phase === 'opening' ? 'auto' : 'none',
                 willChange: 'opacity',
+                transform: 'translateZ(0)',
               }}
             >
               <video
@@ -572,7 +579,6 @@ export const EmeraldIrisAperture: React.FC<EmeraldIrisApertureProps> = ({
                   }
                   armFiveSecondSafetyCap();
                 }}
-                onTimeUpdate={handleVideoTimeUpdate}
                 onEnded={handleVideoEnded}
                 onError={handleVideoError}
                 className="h-full w-full object-cover object-center"
@@ -635,6 +641,7 @@ export const EmeraldIrisAperture: React.FC<EmeraldIrisApertureProps> = ({
             <div className="origami-3d-stage pointer-events-none absolute inset-0 z-20 flex items-center justify-center px-6 pt-[max(3.8rem,env(safe-area-inset-top))] pb-[max(4.6rem,env(safe-area-inset-bottom))]">
               <article
                 key={`emerald-cover-${replayKey}`}
+                data-edit-section="cover"
                 aria-label="Wedding Invitation Cover"
                 className="animate-gilded-folio-in origami-preserve-3d pointer-events-auto relative flex max-h-[60dvh] w-full max-w-[min(68vw,310px)] flex-col items-center justify-center px-4 py-6 text-center"
               >
